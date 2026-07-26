@@ -3,6 +3,7 @@ import { type ConvertContext, trackLine, warn } from '../../context.js'
 import { WARNING_REASONS } from '../../warnings.js'
 import { serializeCode } from './handlers/code.js'
 import { serializeHeading } from './handlers/heading.js'
+import { serializeList } from './handlers/list.js'
 import { serializeParagraph } from './handlers/paragraph.js'
 import { originalText } from './original.js'
 
@@ -23,6 +24,8 @@ export function serializeNode(node: RootContent, ctx: ConvertContext): string {
       return serializeParagraph(node)
     case 'code':
       return serializeCode(node, ctx)
+    case 'list':
+      return serializeList(node, ctx, 1)
     default:
       return passthrough(node, ctx)
   }
