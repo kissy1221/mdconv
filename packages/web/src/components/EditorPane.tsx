@@ -14,6 +14,8 @@ interface EditorPaneProps {
   onTakeOver?: () => void
   editorRef?: Ref<ReactCodeMirrorRef>
   actions?: ReactNode
+  /** 記法の代わりに描画結果を出す（SPEC 4.2 プレビュー） */
+  preview?: ReactNode
 }
 
 export function EditorPane({
@@ -24,6 +26,7 @@ export function EditorPane({
   onTakeOver,
   editorRef,
   actions,
+  preview,
 }: EditorPaneProps) {
   const voice = FORMAT_VOICE[format]
 
@@ -68,19 +71,21 @@ export function EditorPane({
         {actions}
       </header>
 
-      <div className="min-h-0 flex-1 text-left">
-        <CodeMirror
-          ref={editorRef}
-          value={value}
-          height="100%"
-          editable={isDriver}
-          onChange={onChange}
-          onFocus={isDriver ? undefined : onTakeOver}
-          extensions={editorExtensions}
-          basicSetup={{ highlightActiveLine: isDriver, highlightActiveLineGutter: isDriver }}
-          placeholder={isDriver ? `${FORMAT_LABEL[format]}を貼り付けるか、入力してください` : ''}
-        />
-      </div>
+      {preview ?? (
+        <div className="min-h-0 flex-1 text-left">
+          <CodeMirror
+            ref={editorRef}
+            value={value}
+            height="100%"
+            editable={isDriver}
+            onChange={onChange}
+            onFocus={isDriver ? undefined : onTakeOver}
+            extensions={editorExtensions}
+            basicSetup={{ highlightActiveLine: isDriver, highlightActiveLineGutter: isDriver }}
+            placeholder={isDriver ? `${FORMAT_LABEL[format]}を貼り付けるか、入力してください` : ''}
+          />
+        </div>
+      )}
     </section>
   )
 }

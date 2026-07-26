@@ -58,3 +58,82 @@
     outline-offset: 2px;
   }
 }
+
+/* プレビューの本文。Tailwind のユーティリティが届かない生成 HTML に当てる */
+@layer components {
+  .preview :where(h1, h2, h3, h4, h5, h6) {
+    font-weight: 700;
+    line-height: 1.4;
+    margin: 1.2em 0 0.5em;
+  }
+  .preview :where(h1) {
+    font-size: 1.5em;
+  }
+  .preview :where(h2) {
+    font-size: 1.25em;
+  }
+  .preview :where(h3) {
+    font-size: 1.1em;
+  }
+  .preview :where(p, ul, ol, blockquote, pre, table) {
+    margin: 0.75em 0;
+  }
+  .preview :where(ul, ol) {
+    padding-left: 1.5em;
+  }
+  .preview :where(ul) {
+    list-style: disc;
+  }
+  .preview :where(ol) {
+    list-style: decimal;
+  }
+  .preview :where(li) {
+    margin: 0.2em 0;
+  }
+  .preview :where(blockquote) {
+    border-left: 3px solid var(--color-rule);
+    padding-left: 0.75em;
+    color: var(--color-ink-soft);
+  }
+  .preview :where(code) {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    background: var(--color-ground);
+    padding: 0.1em 0.3em;
+    border-radius: 0.25rem;
+  }
+  .preview :where(pre) {
+    background: var(--color-ground);
+    padding: 0.75em;
+    border-radius: 0.5rem;
+    overflow-x: auto;
+  }
+  .preview :where(pre code) {
+    background: none;
+    padding: 0;
+  }
+  .preview :where(table) {
+    border-collapse: collapse;
+    width: 100%;
+  }
+  .preview :where(th, td) {
+    border: 1px solid var(--color-rule);
+    padding: 0.3em 0.5em;
+    text-align: left;
+  }
+  .preview :where(th) {
+    background: var(--color-ground);
+  }
+  .preview :where(a) {
+    color: var(--color-md);
+    text-decoration: underline;
+  }
+  .preview :where(hr) {
+    border: 0;
+    border-top: 1px solid var(--color-rule);
+    margin: 1.5em 0;
+  }
+  .preview :where(input[type="checkbox"]) {
+    margin-right: 0.4em;
+  }
+}

@@ -6,9 +6,12 @@ import { Axis } from './components/Axis'
 import { CopyButton } from './components/CopyButton'
 import { EditorPane } from './components/EditorPane'
 import { NotationPanel } from './components/NotationPanel'
+import { PreviewBody } from './components/PreviewBody'
+import { PreviewToggle } from './components/PreviewToggle'
 import { SampleButton } from './components/SampleButton'
 import { revealLine } from './lib/editor'
 import { other } from './lib/format'
+import { renderPreview } from './lib/preview'
 import { SAMPLES } from './lib/samples'
 
 export default function App() {
@@ -40,6 +43,12 @@ export default function App() {
 
   const insertSample = useCallback(() => setSource(SAMPLES[driver]), [driver])
 
+  const [showPreview, setShowPreview] = useState(false)
+  const previewHtml = useMemo(
+    () => (showPreview ? renderPreview(result.output, other(driver)) : ''),
+    [showPreview, result.output, driver],
+  )
+
   // サンプルは空のエディタに対する誘導なので、入力があるときは出さない。
   // 書いたものを黙って置き換えないため
   const isEmpty = source.trim() === ''
@@ -55,13 +64,20 @@ export default function App() {
         onChange={isDriver ? setSource : undefined}
         onTakeOver={flip}
         editorRef={format === 'markdown' ? markdownRef : backlogRef}
+        preview={isDriver || !showPreview ? undefined : <PreviewBody html={previewHtml} />}
         actions={
           isDriver ? (
             isEmpty ? (
               <SampleButton onInsert={insertSample} />
             ) : undefined
           ) : (
-            <CopyButton value={result.output} />
+            <div className="flex items-center gap-1.5">
+              <PreviewToggle
+                showPreview={showPreview}
+                onToggle={() => setShowPreview((shown) => !shown)}
+              />
+              <CopyButton value={result.output} />
+            </div>
           )
         }
       />
