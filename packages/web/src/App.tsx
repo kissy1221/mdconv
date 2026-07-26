@@ -5,8 +5,10 @@ import { Apparatus } from './components/Apparatus'
 import { Axis } from './components/Axis'
 import { CopyButton } from './components/CopyButton'
 import { EditorPane } from './components/EditorPane'
+import { SampleButton } from './components/SampleButton'
 import { revealLine } from './lib/editor'
 import { other } from './lib/format'
+import { SAMPLES } from './lib/samples'
 
 export default function App() {
   // 真実の状態はこの2つだけ（SPEC 2.5）
@@ -35,6 +37,12 @@ export default function App() {
     [driver],
   )
 
+  const insertSample = useCallback(() => setSource(SAMPLES[driver]), [driver])
+
+  // サンプルは空のエディタに対する誘導なので、入力があるときは出さない。
+  // 書いたものを黙って置き換えないため
+  const isEmpty = source.trim() === ''
+
   const panes = (['markdown', 'backlog'] as const).map((format) => {
     const isDriver = driver === format
     return (
@@ -46,7 +54,15 @@ export default function App() {
         onChange={isDriver ? setSource : undefined}
         onTakeOver={flip}
         editorRef={format === 'markdown' ? markdownRef : backlogRef}
-        actions={isDriver ? undefined : <CopyButton value={result.output} />}
+        actions={
+          isDriver ? (
+            isEmpty ? (
+              <SampleButton onInsert={insertSample} />
+            ) : undefined
+          ) : (
+            <CopyButton value={result.output} />
+          )
+        }
       />
     )
   })
