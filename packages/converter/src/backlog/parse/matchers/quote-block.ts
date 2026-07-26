@@ -31,7 +31,7 @@ export const matchQuoteBlock: BlockMatcher = (lines, index, ctx, baseLine) => {
     warn(ctx, WARNING_REASONS.unclosedBlock, lines[index] ?? '', baseLine + index)
   }
 
-  // 段落以外のブロックを含む引用は Backlog 側の挙動が未検証（syntax-mapping V-3）。
+  // 段落以外のブロックを含む引用は Backlog 側の挙動が未検証。
   // 推測せず原文のまま残す（設計 5.1、シリアライザ側の blockquote ハンドラと同じ規則）
   if (body.some(opensBlock)) {
     const original = lines.slice(index, cursor).join('\n')
