@@ -1,6 +1,7 @@
 import fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { convert } from '../src/index.js'
+import { WARNING_REASONS } from '../src/warnings.js'
 
 describe('convert', () => {
   it('同一記法への変換は原文をそのまま返し、警告を出さない', () => {
@@ -36,6 +37,15 @@ describe('convert', () => {
     expect(result.warnings).toHaveLength(1)
     expect(result.warnings[0]?.line).toBe(1)
   })
+
+  it('上流ライブラリが例外を投げる入力でも throw せず、原文を残して警告する', () => {
+    const source = '*\n[\n]\na'
+
+    const result = convert(source, 'markdown', 'backlog')
+
+    expect(result.output).toContain(source)
+    expect(result.warnings.some((w) => w.reason === WARNING_REASONS.parseFailed)).toBe(true)
+  })
 })
 
 describe('convert の頑健性', () => {
@@ -50,6 +60,7 @@ describe('convert の頑健性', () => {
           return true
         },
       ),
+      { numRuns: 1000 },
     )
   })
 })

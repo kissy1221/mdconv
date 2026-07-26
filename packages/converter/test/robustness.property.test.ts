@@ -21,6 +21,7 @@ describe('頑健性の性質', () => {
         expect(toBacklog.output.trim()).not.toBe('')
         expect(toMarkdown.output.trim()).not.toBe('')
       }),
+      { numRuns: 1000 },
     )
   })
 
@@ -37,6 +38,7 @@ describe('頑健性の性質', () => {
           }
         }
       }),
+      { numRuns: 1000 },
     )
   })
 })
