@@ -35,10 +35,15 @@ describe('見出しと段落のシリアライズ', () => {
   })
 
   it('未実装のインライン記法は Markdown のまま残す', () => {
-    const { output } = serialize('`code` と [リンク](https://example.com)\n')
+    const { output } = serialize('`code` は未対応\n')
 
     expect(output).toContain('`code`')
-    expect(output).toContain('[リンク](https://example.com)')
+  })
+
+  it('リンクを Backlog 記法に変換する', () => {
+    const { output } = serialize('[例](https://example.com)\n')
+
+    expect(output).toBe('[[例>https://example.com]]\n')
   })
 
   it('ブロックの区切りに空行を挟む', () => {

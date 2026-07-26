@@ -1,4 +1,4 @@
-import type { PhrasingContent } from 'mdast'
+import type { Link, PhrasingContent } from 'mdast'
 import { type ConvertContext, warn } from '../../context.js'
 import { INLINE_DELIMITERS } from '../../mapping.js'
 import { stringifyMarkdown } from '../../markdown/stringify.js'
@@ -44,7 +44,27 @@ function serializeNode(node: PhrasingContent, ctx: ConvertContext): string {
     return node.value
   }
 
+  if (node.type === 'link') {
+    return serializeLink(node, ctx)
+  }
+
   return asMarkdown([node])
+}
+
+/**
+ * リンクは Markdown と Backlog で形が違う（[表示](URL) ⇔ [[表示>URL]]）ため、
+ * 囲み記号のデータでは表せず個別に扱う。
+ */
+function serializeLink(node: Link, ctx: ConvertContext): string {
+  if (node.title != null && node.title !== '') {
+    warn(ctx, WARNING_REASONS.linkTitle, node.title)
+  }
+
+  const label = serializeInline(node.children, ctx)
+
+  // 表示文字が URL と同じなら記号を付けない。どちらの記法でも裸の URL は
+  // リンクとして扱われるため、そのまま出すのが読みやすい
+  return label === node.url ? node.url : `[[${label}>${node.url}]]`
 }
 
 /**

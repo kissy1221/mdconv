@@ -48,10 +48,14 @@ describe('対応表と実装の整合', () => {
     }
   })
 
-  it('双方向に変換できる記法には警告を紐づけない', () => {
+  // 変換はできるが情報の一部が落ちるため、変換したうえで警告を出す記法。
+  // 増えるときは「何が落ちるのか」を note に書けることを条件にする
+  const LOSSY_BUT_CONVERTIBLE = new Set(['ordered-list', 'code-block', 'link'])
+
+  it('双方向に変換できる記法には、情報が落ちる場合を除き警告を紐づけない', () => {
     for (const mapping of MAPPINGS.filter((m) => m.support === 'both')) {
-      if (mapping.id === 'ordered-list' || mapping.id === 'code-block') {
-        // 変換はできるが情報の一部が落ちる。警告つきで変換する例
+      if (LOSSY_BUT_CONVERTIBLE.has(mapping.id)) {
+        expect(mapping.warning, `${mapping.id} に warning がない`).toBeDefined()
         continue
       }
       expect(mapping.warning, `${mapping.id} に不要な warning がある`).toBeUndefined()

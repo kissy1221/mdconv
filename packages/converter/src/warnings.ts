@@ -19,6 +19,7 @@ export const WARNING_REASONS = {
     'リスト項目の2つ目以降のブロックは Backlog 記法で項目に従属させられないため、独立したブロックとして出力しました',
   listMarkerMixed:
     '同じ深さで箇条書きと番号付きリストのマーカーが混在していたため、先頭項目の種別に統一しました',
+  linkTitle: 'リンクのタイトルは Backlog 記法で表現できないため失われました',
   inlineDelimiterNest:
     '太字と斜体を重ねた記法は Backlog 側の挙動が未確定のため、原文のまま出力しました',
   parseFailed: '変換処理が失敗したため、原文をそのまま出力しました',

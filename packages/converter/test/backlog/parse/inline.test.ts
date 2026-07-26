@@ -54,3 +54,56 @@ describe('parseInline', () => {
     expect(parseInline('')).toEqual([])
   })
 })
+
+describe('parseInline のリンク', () => {
+  it('[[表示>URL]] をリンクにする', () => {
+    expect(parseInline('[[例>https://example.com]]')).toEqual([
+      {
+        type: 'link',
+        url: 'https://example.com',
+        title: null,
+        children: [{ type: 'text', value: '例' }],
+      },
+    ])
+  })
+
+  it('[[表示:URL]] も受理する', () => {
+    expect(parseInline('[[例:https://example.com]]')).toEqual([
+      {
+        type: 'link',
+        url: 'https://example.com',
+        title: null,
+        children: [{ type: 'text', value: '例' }],
+      },
+    ])
+  })
+
+  it('[[URL]] は表示文字も URL にする', () => {
+    expect(parseInline('[[https://example.com]]')).toEqual([
+      {
+        type: 'link',
+        url: 'https://example.com',
+        title: null,
+        children: [{ type: 'text', value: 'https://example.com' }],
+      },
+    ])
+  })
+
+  it('裸の URL もリンクにする', () => {
+    const nodes = parseInline('参考 https://example.com/a まで')
+
+    expect(nodes.map((node) => node.type)).toEqual(['text', 'link', 'text'])
+  })
+})
+
+describe('リンク記法の境界', () => {
+  // 二重かっこは行内記法。改行をまたいでマッチさせると、離れた行の `]]` を
+  // 構文として食べて内容が消える（性質テストが検出した欠陥）
+  it('改行をまたいでリンクにしない', () => {
+    expect(parseInline('[[\na>a]]')).toEqual([{ type: 'text', value: '[[\na>a]]' }])
+  })
+
+  it('課題キーはリンクにしない（第2段の警告パススルー対象）', () => {
+    expect(parseInline('[[BLG-87]]')).toEqual([{ type: 'text', value: '[[BLG-87]]' }])
+  })
+})
