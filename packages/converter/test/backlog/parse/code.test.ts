@@ -41,7 +41,7 @@ describe('コードブロック・引用ブロック・目次のパース', () =
 
   it('{quote} がコードブロックを含む場合は原文のまま残して警告する', () => {
     // syntax-mapping.md は {quote} の中にブロックマクロを置いたときの挙動を
-    // 定義していない（V-3 未検証）。推測せず原文パススルーに倒す（設計 5.1）
+    // 定義していない。推測せず原文パススルーに倒す（設計 5.1）
     const { markdown, warnings } = parse('{quote}\n{code}\nx\n{/code}\n{/quote}\n')
 
     expect(markdown).toBe('{quote}\n{code}\nx\n{/code}\n{/quote}\n')
