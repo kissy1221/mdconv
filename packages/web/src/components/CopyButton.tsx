@@ -34,7 +34,7 @@ export function CopyButton({ value, onCopied }: CopyButtonProps) {
       type="button"
       onClick={copy}
       disabled={value.length === 0}
-      className="stamp flex items-center gap-1.5 rounded-chip border-2 border-ink bg-sheet px-2.5 py-1 text-ink shadow-pop-sm transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[3px_3px_0_var(--color-ink)] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none disabled:translate-none disabled:border-rule disabled:text-ink-faint disabled:shadow-none"
+      className="stamp flex items-center gap-1.5 rounded-chip border border-ink bg-sheet px-2.5 py-1 text-ink shadow-pop-sm transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[3px_3px_0_var(--color-ink)] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none disabled:translate-none disabled:border-rule disabled:text-ink-faint disabled:shadow-none"
     >
       <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5">
         {state === 'copied' ? (

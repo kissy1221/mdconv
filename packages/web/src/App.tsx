@@ -58,8 +58,8 @@ export default function App() {
           mdconv
           <span className="text-sm font-bold text-ink-soft">Markdown ⇔ Backlog記法</span>
         </h1>
-        <p className="stamp rounded-full border-2 border-ink bg-sheet px-2.5 py-1">
-          入力はこのブラウザから出ません
+        <p className="stamp rounded-full border border-ink bg-sheet px-2.5 py-1">
+          サーバーに送信しません
         </p>
       </header>
 

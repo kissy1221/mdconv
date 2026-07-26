@@ -19,7 +19,7 @@ export function Axis({ driver, onFlip }: AxisProps) {
         type="button"
         onClick={onFlip}
         title={`${FORMAT_LABEL[to]}を編集元にする`}
-        className="flex items-center gap-2 rounded-chip border-2 border-ink bg-sheet px-3 py-2 shadow-pop transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_var(--color-ink)] active:translate-x-1 active:translate-y-1 active:shadow-none"
+        className="flex items-center gap-2 rounded-chip border border-ink bg-sheet px-3 py-2 shadow-pop transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[5px_5px_0_var(--color-ink)] active:translate-x-1 active:translate-y-1 active:shadow-none"
       >
         <span className="sr-only">変換方向を入れ替えて{FORMAT_LABEL[to]}を編集元にする</span>
         <span

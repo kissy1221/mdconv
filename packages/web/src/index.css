@@ -15,7 +15,7 @@
   --radius-chip: 0.5rem;
 
   /* 影があるものは押せる。装飾ではなく操作可能性の印 */
-  --shadow-pop: 4px 4px 0 var(--color-ink);
+  --shadow-pop: 3px 3px 0 var(--color-ink);
   --shadow-pop-sm: 2px 2px 0 var(--color-ink);
 
   /* 外部フォントは CSP (font-src 'self') で読めないためシステムフォントのみ。
@@ -54,7 +54,7 @@
   }
 
   :focus-visible {
-    outline: 3px solid var(--color-ink);
+    outline: 2px solid var(--color-ink);
     outline-offset: 2px;
   }
 }
