@@ -9,6 +9,21 @@ export type Support =
   /** 変換不能。原文のまま出力して警告する */
   | 'unsupported'
 
+/**
+ * 囲み記号だけで表せるインライン記法の定義。
+ *
+ * mdast をハブにしているため、Markdown 側の記号は remark が担当する。
+ * データが持つ必要があるのは Backlog 側の記号と、対応する mdast のノード種別だけ。
+ * この2つが分かれば1つの汎用処理で双方向に変換できるので、記法の追加が
+ * データ1行で済む。
+ */
+export interface InlineDelimiter {
+  /** 対応する mdast のノード種別 */
+  mdastType: 'strong' | 'emphasis' | 'delete'
+  /** Backlog 側の囲み記号 */
+  backlog: string
+}
+
 export interface NotationMapping {
   /** アンカーとテストの参照キー */
   id: string
@@ -30,6 +45,8 @@ export interface NotationMapping {
   implemented: boolean
   /** unsupported かつ implemented のとき、どの警告が出るか */
   warning?: keyof typeof WARNING_REASONS
+  /** 囲み記号だけで表せるインライン記法のとき、その定義 */
+  delimiter?: InlineDelimiter
 }
 
 /**
@@ -208,7 +225,8 @@ export const MAPPINGS: readonly NotationMapping[] = [
     note: 'Backlog はシングルクォート2つです。',
     devNote: "''=太字、'''=斜体 と記号長が逆転している。パーサは最長一致で ''' を先に判定する",
     verified: true,
-    implemented: false,
+    implemented: true,
+    delimiter: { mdastType: 'strong', backlog: "''" },
   },
   {
     id: 'emphasis',
@@ -219,7 +237,8 @@ export const MAPPINGS: readonly NotationMapping[] = [
     support: 'both',
     note: 'Backlog はシングルクォート3つです。太字より記号が多い点に注意してください。',
     verified: true,
-    implemented: false,
+    implemented: true,
+    delimiter: { mdastType: 'emphasis', backlog: "'''" },
   },
   {
     id: 'strong-emphasis',
@@ -227,11 +246,12 @@ export const MAPPINGS: readonly NotationMapping[] = [
     name: '太字と斜体の併用',
     markdown: '***両方***',
     backlog: "'''''両方'''''",
-    support: 'both',
-    note: 'Backlog 側の挙動を確認できていません。',
-    devNote: 'V-4。無効なら太字のみに落として警告する',
+    support: 'unsupported',
+    note: '重ねた場合の Backlog 側の挙動を確認できていないため、変換せず原文のまま残します。',
+    devNote: 'V-4。実機で有効と分かれば、囲み記号の入れ子として変換に切り替える',
     verified: false,
-    implemented: false,
+    implemented: true,
+    warning: 'inlineDelimiterNest',
   },
   {
     id: 'strikethrough',
@@ -242,7 +262,8 @@ export const MAPPINGS: readonly NotationMapping[] = [
     support: 'both',
     note: '',
     verified: true,
-    implemented: false,
+    implemented: true,
+    delimiter: { mdastType: 'delete', backlog: '%%' },
   },
   {
     id: 'inline-code',
@@ -387,3 +408,12 @@ export const MAPPINGS: readonly NotationMapping[] = [
 export function unverifiedMappings(): readonly NotationMapping[] {
   return MAPPINGS.filter((mapping) => !mapping.verified)
 }
+
+/**
+ * 囲み記号で表せるインライン記法の一覧。
+ * 記号の長い順に並べる。Backlog は ''=太字 / '''=斜体 と記号長が逆転しているため、
+ * 短い方を先に試すと斜体を太字2つとして誤読する。
+ */
+export const INLINE_DELIMITERS: readonly InlineDelimiter[] = MAPPINGS.flatMap((mapping) =>
+  mapping.delimiter !== undefined && mapping.implemented ? [mapping.delimiter] : [],
+).toSorted((a, b) => b.backlog.length - a.backlog.length)

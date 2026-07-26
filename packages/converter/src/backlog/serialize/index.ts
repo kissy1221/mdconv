@@ -21,9 +21,9 @@ export function serializeNode(node: RootContent, ctx: ConvertContext): string {
   trackLine(ctx, node)
   switch (node.type) {
     case 'heading':
-      return serializeHeading(node)
+      return serializeHeading(node, ctx)
     case 'paragraph':
-      return serializeParagraph(node)
+      return serializeParagraph(node, ctx)
     case 'code':
       return serializeCode(node, ctx)
     case 'list':

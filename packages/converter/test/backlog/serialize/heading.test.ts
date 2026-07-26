@@ -27,11 +27,18 @@ describe('見出しと段落のシリアライズ', () => {
     expect(output).toBe('あいう\n')
   })
 
-  it('段落内のインライン記法は第1段では変換せず保持する', () => {
+  it('段落内のインライン記法を Backlog の囲み記号に変換する', () => {
     const { output, warnings } = serialize('**bold** text\n')
 
-    expect(output).toBe('**bold** text\n')
+    expect(output).toBe("''bold'' text\n")
     expect(warnings).toEqual([])
+  })
+
+  it('未実装のインライン記法は Markdown のまま残す', () => {
+    const { output } = serialize('`code` と [リンク](https://example.com)\n')
+
+    expect(output).toContain('`code`')
+    expect(output).toContain('[リンク](https://example.com)')
   })
 
   it('ブロックの区切りに空行を挟む', () => {

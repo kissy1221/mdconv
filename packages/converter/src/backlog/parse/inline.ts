@@ -1,20 +1,48 @@
 import type { PhrasingContent } from 'mdast'
-import { parseMarkdown } from '../../markdown/parse.js'
+import { INLINE_DELIMITERS } from '../../mapping.js'
 
 /**
- * 第1段のインライン処理。Backlog のインライン記法は第2段で実装するため、
- * ここでは Markdown として再解析し、Markdown 記法の情報を保持する。
+ * Backlog 記法のインライン要素を mdast に変換する。
  *
- * 再解析が「ちょうど1つの段落」にならなかった場合は、内容を落とさないために
- * 原文そのままの text ノード1つへ倒す（SPEC 2.4「黙って落とさない」の砦）。
- * 先頭ブロックの children だけを返すと2つ目以降のブロックが消えるため、
- * children.length の判定は必須である。
+ * 囲み記号は mapping データから引く（SPEC 2.1.1）。INLINE_DELIMITERS は記号の長い順に
+ * 並んでいるため、'''斜体''' を ''太字'' 2つとして誤読しない。
+ * 閉じ記号のない記号はただの文字として扱う（解釈不能な入力を通す。SPEC 2.3）。
  */
 export function parseInline(text: string): PhrasingContent[] {
-  const parsed = parseMarkdown(text)
-  const first = parsed.children[0]
-  if (parsed.children.length !== 1 || first === undefined || first.type !== 'paragraph') {
-    return [{ type: 'text', value: text }]
+  const nodes: PhrasingContent[] = []
+  let buffer = ''
+  let index = 0
+
+  const flush = (): void => {
+    if (buffer !== '') {
+      nodes.push({ type: 'text', value: buffer })
+      buffer = ''
+    }
   }
-  return first.children
+
+  while (index < text.length) {
+    const matched = INLINE_DELIMITERS.find((delimiter) => {
+      if (!text.startsWith(delimiter.backlog, index)) {
+        return false
+      }
+      const from = index + delimiter.backlog.length
+      return text.indexOf(delimiter.backlog, from) > from
+    })
+
+    if (matched === undefined) {
+      buffer += text[index]
+      index += 1
+      continue
+    }
+
+    const from = index + matched.backlog.length
+    const close = text.indexOf(matched.backlog, from)
+
+    flush()
+    nodes.push({ type: matched.mdastType, children: parseInline(text.slice(from, close)) })
+    index = close + matched.backlog.length
+  }
+
+  flush()
+  return nodes
 }
