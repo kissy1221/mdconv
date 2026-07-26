@@ -31,6 +31,7 @@
 | `src/markdown/stringify.ts` | remark-stringify + gfm への薄いアダプタ |
 | `src/backlog/serialize/index.ts` | ノード種別ディスパッチ + `toBacklog` |
 | `src/backlog/serialize/inline.ts` | 第1段のインライン処理（Markdown 記法のまま保持） |
+| `src/backlog/serialize/original.ts` | 警告パススルー用の原文取り出し（position 切り出し / Markdown 復元） |
 | `src/backlog/serialize/handlers/*.ts` | ノード種別ごとのハンドラ |
 | `src/backlog/parse/index.ts` | `fromBacklog` + マッチャ登録 |
 | `src/backlog/parse/block.ts` | 行スキャナのループとマッチャ型 |
@@ -337,6 +338,7 @@ git commit -m "feat(converter): ConvertContext と警告定数を追加する"
 **Files:**
 - Create: `packages/converter/src/backlog/serialize/index.ts`
 - Create: `packages/converter/src/backlog/serialize/inline.ts`
+- Create: `packages/converter/src/backlog/serialize/original.ts`
 - Create: `packages/converter/src/backlog/serialize/handlers/heading.ts`
 - Create: `packages/converter/src/backlog/serialize/handlers/paragraph.ts`
 - Test: `packages/converter/test/backlog/serialize/heading.test.ts`
@@ -347,6 +349,7 @@ git commit -m "feat(converter): ConvertContext と警告定数を追加する"
   - `toBacklog(root: Root, ctx: ConvertContext): string`
   - `serializeNode(node: RootContent, ctx: ConvertContext): string`
   - `serializeInline(children: PhrasingContent[]): string`
+  - `originalText(node: RootContent, ctx: ConvertContext): string`
   - `serializeHeading(node: Heading): string`
   - `serializeParagraph(node: Paragraph): string`
   - `passthrough(node: RootContent, ctx: ConvertContext): string`
@@ -405,7 +408,7 @@ describe('見出しと段落のシリアライズ', () => {
 Run: `pnpm --filter @mdconv/converter exec vitest run test/backlog/serialize/heading.test.ts`
 Expected: FAIL（`Failed to resolve import "../../../src/backlog/serialize/index.js"`）
 
-- [ ] **Step 3: インライン処理を実装する**
+- [ ] **Step 3: インライン処理と原文取り出しを実装する**
 
 `packages/converter/src/backlog/serialize/inline.ts`:
 
@@ -422,6 +425,24 @@ export function serializeInline(children: PhrasingContent[]): string {
     type: 'root',
     children: [{ type: 'paragraph', children }],
   }).trimEnd()
+}
+```
+
+`packages/converter/src/backlog/serialize/original.ts`:
+
+```ts
+import type { RootContent } from 'mdast'
+import { type ConvertContext, sliceLines } from '../../context.js'
+import { stringifyMarkdown } from '../../markdown/stringify.js'
+
+/**
+ * 警告パススルー（SPEC 2.4）で output と ConvertWarning.source に載せる原文を取り出す。
+ * position があれば元テキストを切り出し、無ければ Markdown として復元する。
+ */
+export function originalText(node: RootContent, ctx: ConvertContext): string {
+  return node.position
+    ? sliceLines(ctx, node.position.start.line, node.position.end.line)
+    : stringifyMarkdown({ type: 'root', children: [node] }).trimEnd()
 }
 ```
 
@@ -455,11 +476,11 @@ export function serializeParagraph(node: Paragraph): string {
 
 ```ts
 import type { Root, RootContent } from 'mdast'
-import { type ConvertContext, sliceLines, trackLine, warn } from '../../context.js'
-import { stringifyMarkdown } from '../../markdown/stringify.js'
+import { type ConvertContext, trackLine, warn } from '../../context.js'
 import { WARNING_REASONS } from '../../warnings.js'
 import { serializeHeading } from './handlers/heading.js'
 import { serializeParagraph } from './handlers/paragraph.js'
+import { originalText } from './original.js'
 
 /** mdast を Backlog 記法に変換する */
 export function toBacklog(root: Root, ctx: ConvertContext): string {
@@ -481,14 +502,9 @@ export function serializeNode(node: RootContent, ctx: ConvertContext): string {
   }
 }
 
-/**
- * 変換対象外のノードを原文のまま残す（SPEC 2.4 警告付きパススルー）。
- * position があれば元テキストを切り出し、無ければ Markdown として復元する。
- */
+/** 変換対象外のノードを原文のまま残す（SPEC 2.4 警告付きパススルー） */
 export function passthrough(node: RootContent, ctx: ConvertContext): string {
-  const original = node.position
-    ? sliceLines(ctx, node.position.start.line, node.position.end.line)
-    : stringifyMarkdown({ type: 'root', children: [node] }).trimEnd()
+  const original = originalText(node, ctx)
   warn(ctx, WARNING_REASONS.unsupportedNode, original)
   return original
 }
@@ -848,16 +864,14 @@ Expected: FAIL（`unsupportedNode` の警告が出る）
 
 ```ts
 import type { Blockquote } from 'mdast'
-import { type ConvertContext, sliceLines, warn } from '../../../context.js'
-import { stringifyMarkdown } from '../../../markdown/stringify.js'
+import { type ConvertContext, warn } from '../../../context.js'
 import { WARNING_REASONS } from '../../../warnings.js'
 import { serializeNode } from '../index.js'
+import { originalText } from '../original.js'
 
 export function serializeBlockquote(node: Blockquote, ctx: ConvertContext): string {
   if (node.children.some((child) => child.type === 'blockquote')) {
-    const original = node.position
-      ? sliceLines(ctx, node.position.start.line, node.position.end.line)
-      : stringifyMarkdown({ type: 'root', children: [node] }).trimEnd()
+    const original = originalText(node, ctx)
     warn(ctx, WARNING_REASONS.nestedBlockquote, original)
     return original
   }
@@ -874,13 +888,12 @@ export function serializeBlockquote(node: Blockquote, ctx: ConvertContext): stri
 
 ```ts
 import type { ThematicBreak } from 'mdast'
-import { type ConvertContext, sliceLines, warn } from '../../../context.js'
+import { type ConvertContext, warn } from '../../../context.js'
 import { WARNING_REASONS } from '../../../warnings.js'
+import { originalText } from '../original.js'
 
 export function serializeThematicBreak(node: ThematicBreak, ctx: ConvertContext): string {
-  const original = node.position
-    ? sliceLines(ctx, node.position.start.line, node.position.end.line)
-    : '---'
+  const original = originalText(node, ctx)
   warn(ctx, WARNING_REASONS.thematicBreak, original)
   return original
 }
@@ -2276,14 +2289,17 @@ import { describe, expect, it } from 'vitest'
 import { convert } from '../src/index.js'
 import { loadFixtures } from './support/fixtures.js'
 
+describe('フィクスチャの読み込み', () => {
+  it('provisional セットを1件以上読み込む', () => {
+    // ローダのパスを間違えると 0 件になり、以降のテストが「存在しないまま緑」になるため
+    expect(loadFixtures('provisional').length).toBeGreaterThan(0)
+  })
+})
+
 for (const set of ['provisional', 'golden'] as const) {
   const fixtures = loadFixtures(set)
 
   describe(`ゴールデンテスト (${set}): ${fixtures.length} 件`, () => {
-    it('フィクスチャの読み込みに失敗していない', () => {
-      expect(Array.isArray(fixtures)).toBe(true)
-    })
-
     for (const fixture of fixtures) {
       it(`${fixture.name}: markdown → backlog`, () => {
         const result = convert(fixture.markdown, 'markdown', 'backlog')
@@ -2306,7 +2322,7 @@ for (const set of ['provisional', 'golden'] as const) {
 - [ ] **Step 4: 実行して PASS を確認する**
 
 Run: `pnpm --filter @mdconv/converter exec vitest run test/golden.test.ts`
-Expected: PASS（provisional 9 件 + golden 1 件 = 10 tests）
+Expected: PASS（読み込み 1 件 + provisional 8 件 = 9 tests。golden は空のためテストが生成されない）
 
 FAIL した場合は、**フィクスチャ側が `syntax-mapping.md` と食い違っていないかを先に確認する**。食い違っていなければ実装を直す。フィクスチャの期待値を実装に合わせて書き換えてよいのは、`syntax-mapping.md` と一致していることを確認できた場合に限る。
 
