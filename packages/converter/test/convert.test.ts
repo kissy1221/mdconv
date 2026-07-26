@@ -38,6 +38,19 @@ describe('convert', () => {
     expect(result.warnings[0]?.line).toBe(1)
   })
 
+  it('表は第1段の変換対象外のため、原文を残して警告する', () => {
+    const source = '| a | b |\n| --- | --- |\n| 1 | 2 |\n'
+
+    const result = convert(source, 'markdown', 'backlog')
+
+    expect(result.output).toContain('| a | b |')
+    expect(result.output).toContain('| 1 | 2 |')
+    const warning = result.warnings.find((w) => w.reason === WARNING_REASONS.unsupportedNode)
+    expect(warning).toBeDefined()
+    expect(warning?.source).toContain('| a | b |')
+    expect(warning?.line).toBe(1)
+  })
+
   it('上流ライブラリが例外を投げる入力でも throw せず、原文を残して警告する', () => {
     const source = '*\n[\n]\na'
 
