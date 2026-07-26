@@ -28,7 +28,11 @@ export function EditorPane({
   const voice = FORMAT_VOICE[format]
 
   return (
-    <section className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-card border border-ink bg-sheet">
+    <section
+      data-format={format}
+      data-driver={isDriver}
+      className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-card border border-ink bg-sheet"
+    >
       <header
         className="flex items-center justify-between gap-3 border-b border-rule px-3 py-2"
         style={{ backgroundColor: isDriver ? voice : 'transparent' }}
