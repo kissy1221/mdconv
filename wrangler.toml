@@ -7,6 +7,12 @@ directory = "packages/web/dist"
 # SPAフォールバック（SPEC 6.2）
 not_found_handling = "single-page-application"
 
+# 独自ドメイン（SPEC 9）。Cloudflare Registrar で取得し、ゾーンも同アカウントにある。
+# deploy 時に DNS レコードと証明書が作られる。
+[[routes]]
+pattern = "mdconv.app"
+custom_domain = true
+
 # セキュリティヘッダ（SPEC 7章 S-2）は Workers static assets の仕様上
 # wrangler.toml では表現できないため、上記 directory 配下に配信される
 # packages/web/public/_headers で定義する。

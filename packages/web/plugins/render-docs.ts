@@ -123,6 +123,7 @@ export function renderDocsPage(): string {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Markdown ⇔ Backlog記法 対応表 - mdconv</title>
+<link rel="canonical" href="https://mdconv.app/docs/syntax-mapping.html">
 <meta name="description" content="Markdown 記法と Backlog 記法の対応表。見出し・箇条書き・引用・コードブロック・表・太字・リンクなど、記法ごとの書き方の違いと、変換できない場合にどうなるかをまとめています。">
 <style>${STYLE}</style>
 </head>
