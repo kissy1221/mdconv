@@ -3,12 +3,14 @@ import { type ConvertContext, trackLine, warn } from '../../../context.js'
 import { WARNING_REASONS } from '../../../warnings.js'
 import { serializeNode } from '../index.js'
 import { serializeInline } from '../inline.js'
+import { originalText } from '../original.js'
 
 export function serializeList(node: List, ctx: ConvertContext, depth: number): string {
   trackLine(ctx, node)
   const marker = node.ordered === true ? '+' : '-'
   if (node.ordered === true && typeof node.start === 'number' && node.start !== 1) {
-    warn(ctx, WARNING_REASONS.orderedListStart, String(node.start))
+    // source は「該当元テキスト」（SPEC 2.4）。開始番号そのものではなく原文を渡す
+    warn(ctx, WARNING_REASONS.orderedListStart, originalText(node, ctx))
   }
   return node.children.map((item) => serializeListItem(item, ctx, depth, marker)).join('\n')
 }
@@ -36,7 +38,8 @@ function serializeListItem(
     }
     const serialized = serializeNode(child, ctx)
     trackLine(ctx, child)
-    warn(ctx, WARNING_REASONS.listItemBlock, serialized)
+    // source は「該当元テキスト」（SPEC 2.4）。変換後の Backlog 記法ではなく原文を渡す
+    warn(ctx, WARNING_REASONS.listItemBlock, originalText(child, ctx))
     lines.push(serialized)
   }
   return lines.join('\n')

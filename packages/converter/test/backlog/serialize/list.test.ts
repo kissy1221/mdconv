@@ -34,7 +34,8 @@ describe('リストのシリアライズ', () => {
     expect(output).toBe('+ a\n')
     expect(warnings).toHaveLength(1)
     expect(warnings[0]?.reason).toBe(WARNING_REASONS.orderedListStart)
-    expect(warnings[0]?.source).toBe('3')
+    // source は該当元テキスト（SPEC 2.4）。失われた開始番号は原文の中に見える
+    expect(warnings[0]?.source).toBe('3. a')
   })
 
   it('チェックリストを変換する', () => {
@@ -61,7 +62,7 @@ describe('リストのシリアライズ', () => {
     expect(output).toBe('+ a\n++ b\n')
     expect(warnings).toHaveLength(1)
     expect(warnings[0]?.reason).toBe(WARNING_REASONS.orderedListStart)
-    expect(warnings[0]?.source).toBe('3')
+    expect(warnings[0]?.source).toBe('   3. b')
     expect(warnings[0]?.line).toBe(3)
   })
 
@@ -71,7 +72,8 @@ describe('リストのシリアライズ', () => {
     expect(output).toBe('- first\nsecond\n')
     expect(warnings).toHaveLength(1)
     expect(warnings[0]?.reason).toBe(WARNING_REASONS.listItemBlock)
-    expect(warnings[0]?.source).toBe('second')
+    // source は変換後の Backlog 記法ではなく該当元テキスト（SPEC 2.4）
+    expect(warnings[0]?.source).toBe('  second')
     expect(warnings[0]?.line).toBe(3)
   })
 
@@ -81,7 +83,7 @@ describe('リストのシリアライズ', () => {
     expect(output).toBe('-\n{code}\ncode here\n{/code}\n')
     expect(warnings).toHaveLength(1)
     expect(warnings[0]?.reason).toBe(WARNING_REASONS.listItemBlock)
-    expect(warnings[0]?.source).toBe('{code}\ncode here\n{/code}')
+    expect(warnings[0]?.source).toBe('- ```\n  code here\n  ```')
     expect(warnings[0]?.line).toBe(1)
   })
 })

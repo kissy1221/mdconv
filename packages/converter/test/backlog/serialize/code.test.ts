@@ -30,7 +30,8 @@ describe('コードブロックのシリアライズ', () => {
     expect(output).toBe('{code}\nprint(1)\n{/code}\n')
     expect(warnings).toHaveLength(1)
     expect(warnings[0]?.reason).toBe(WARNING_REASONS.codeLanguage)
-    expect(warnings[0]?.source).toBe('python')
+    // source は該当元テキスト（SPEC 2.4）。失われた言語名は原文の中に見える
+    expect(warnings[0]?.source).toBe('```python\nprint(1)\n```')
   })
 
   it('インデントコードも {code} に変換する', () => {
