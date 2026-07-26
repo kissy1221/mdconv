@@ -1,0 +1,7 @@
+packages:
+  - packages/*
+
+# ネイティブバイナリを同梱するビルドツールのみ許可する
+allowBuilds:
+  esbuild: true
+  workerd: true

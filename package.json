@@ -1,0 +1,22 @@
+{
+  "name": "mdconv",
+  "version": "0.0.0",
+  "private": true,
+  "packageManager": "pnpm@11.17.0",
+  "engines": {
+    "node": ">=24.18.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @mdconv/web dev",
+    "build": "pnpm -r build",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.5.5",
+    "typescript": "~6.0.2",
+    "wrangler": "^4.114.0"
+  }
+}

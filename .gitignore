@@ -1,0 +1,22 @@
+node_modules
+dist
+dist-ssr
+*.local
+
+# logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# test / build artifacts
+coverage
+.wrangler
+playwright-report
+test-results
+*.tsbuildinfo
+
+# editor / os
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store

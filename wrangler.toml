@@ -1,0 +1,12 @@
+# インフラ定義の単一真実（SPEC 6.2）
+name = "mdconv"
+compatibility_date = "2026-07-26"
+
+[assets]
+directory = "packages/web/dist"
+# SPAフォールバック（SPEC 6.2）
+not_found_handling = "single-page-application"
+
+# セキュリティヘッダ（SPEC 7章 S-2）は Workers static assets の仕様上
+# wrangler.toml では表現できないため、上記 directory 配下に配信される
+# packages/web/public/_headers で定義する。
