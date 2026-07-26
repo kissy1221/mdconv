@@ -58,7 +58,7 @@ export const matchQuoteLine: BlockMatcher = (lines, index, ctx, baseLine) => {
     .join('\n')
     .split(/\n{2,}/)
     .filter((chunk) => chunk.trim() !== '')
-    .map((chunk) => ({ type: 'paragraph', children: parseInline(chunk) }))
+    .map((chunk) => ({ type: 'paragraph', children: parseInline(chunk, ctx, baseLine + index) }))
 
   const blockquote: Blockquote = { type: 'blockquote', children }
   return { nodes: [blockquote], next: cursor }

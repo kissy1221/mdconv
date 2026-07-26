@@ -48,6 +48,18 @@ function serializeNode(node: PhrasingContent, ctx: ConvertContext): string {
     return serializeLink(node, ctx)
   }
 
+  // Backlog に対応記法がないものは原文を残して警告する（mapping の image-url / inline-html）
+  if (node.type === 'image' || node.type === 'imageReference') {
+    const original = asMarkdown([node])
+    warn(ctx, WARNING_REASONS.imageUrl, original)
+    return original
+  }
+
+  if (node.type === 'html') {
+    warn(ctx, WARNING_REASONS.inlineHtml, node.value)
+    return node.value
+  }
+
   return asMarkdown([node])
 }
 

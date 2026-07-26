@@ -47,6 +47,12 @@ export interface NotationMapping {
   warning?: keyof typeof WARNING_REASONS
   /** 囲み記号だけで表せるインライン記法のとき、その定義 */
   delimiter?: InlineDelimiter
+  /**
+   * Backlog にしかない記法を見つけるパターン。
+   * 一致した箇所は変換せず、原文のまま残して warning を出す。
+   * 行頭からの一致を見るため ^ で始めること。
+   */
+  backlogPattern?: RegExp
 }
 
 /**
@@ -309,7 +315,8 @@ export const MAPPINGS: readonly NotationMapping[] = [
     support: 'unsupported',
     note: 'Backlog の画像は添付ファイルの参照だけです。URL 指定の画像は変換できません。',
     verified: true,
-    implemented: false,
+    implemented: true,
+    warning: 'imageUrl',
   },
   {
     id: 'image-attachment',
@@ -321,7 +328,9 @@ export const MAPPINGS: readonly NotationMapping[] = [
     note: '添付ファイルの ID は移行先で無効になるため、原文のまま残します。',
     devNote: 'thumbnail は 200KB 未満の制限あり',
     verified: true,
-    implemented: false,
+    implemented: true,
+    warning: 'attachmentReference',
+    backlogPattern: /^#(?:image|thumbnail)\([^)]*\)/,
   },
   {
     id: 'attachment',
@@ -332,7 +341,9 @@ export const MAPPINGS: readonly NotationMapping[] = [
     support: 'unsupported',
     note: '添付ファイルの ID は移行先で無効になるため、原文のまま残します。',
     verified: true,
-    implemented: false,
+    implemented: true,
+    warning: 'attachmentReference',
+    backlogPattern: /^#attach\([^)]*\)/,
   },
   {
     id: 'issue-key',
@@ -343,7 +354,9 @@ export const MAPPINGS: readonly NotationMapping[] = [
     support: 'unsupported',
     note: '二重かっこ形式は Markdown では素の文字列になります。かっこなしの課題キーは文字列として同じなので、そのままです。',
     verified: true,
-    implemented: false,
+    implemented: true,
+    warning: 'backlogOnlyNotation',
+    backlogPattern: /^\[\[[A-Z][A-Z0-9_]*-\d+\]\]/,
   },
   {
     id: 'color',
@@ -355,7 +368,9 @@ export const MAPPINGS: readonly NotationMapping[] = [
     note: 'Markdown に色の記法はありません。原文のまま残します。',
     devNote: 'Backlog の Markdown モードは HTML 無効なので <span style> への変換は無意味',
     verified: true,
-    implemented: false,
+    implemented: true,
+    warning: 'backlogOnlyNotation',
+    backlogPattern: /^&color\([^)]*\)\s*\{[^}]*\}/,
   },
   {
     id: 'line-break',
@@ -390,7 +405,8 @@ export const MAPPINGS: readonly NotationMapping[] = [
     support: 'unsupported',
     note: 'Backlog に HTML はありません。原文のまま残します。',
     verified: true,
-    implemented: false,
+    implemented: true,
+    warning: 'inlineHtml',
   },
   {
     id: 'svn-revision',
@@ -401,7 +417,9 @@ export const MAPPINGS: readonly NotationMapping[] = [
     support: 'unsupported',
     note: 'Markdown に対応する記法はありません。原文のまま残します。',
     verified: true,
-    implemented: false,
+    implemented: true,
+    warning: 'backlogOnlyNotation',
+    backlogPattern: /^#rev\([^)]*\)/,
   },
 ]
 

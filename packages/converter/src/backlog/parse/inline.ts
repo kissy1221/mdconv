@@ -1,11 +1,20 @@
 import type { Link, PhrasingContent } from 'mdast'
-import { INLINE_DELIMITERS } from '../../mapping.js'
+import { type ConvertContext, warn } from '../../context.js'
+import { INLINE_DELIMITERS, MAPPINGS } from '../../mapping.js'
+import { WARNING_REASONS } from '../../warnings.js'
 
 /** 二重かっこの中身。中身の解釈は readLink が決める。行内記法なので改行はまたがない */
 const BRACKETED = /^\[\[([^\]\n]+)\]\]/
 /** 裸の URL。どちらの記法でもリンクとして扱われる */
 const BARE_URL = /^https?:\/\/[^\s<>[\]|]+/
 const URL_LIKE = /^https?:\/\//
+
+/** Backlog にしかない記法。見つけたら変換せず原文を残して警告する */
+const BACKLOG_ONLY = MAPPINGS.flatMap((mapping) =>
+  mapping.backlogPattern !== undefined && mapping.warning !== undefined
+    ? [{ pattern: mapping.backlogPattern, reason: WARNING_REASONS[mapping.warning] }]
+    : [],
+)
 
 function link(url: string, label: string): Link {
   return { type: 'link', url, title: null, children: [{ type: 'text', value: label }] }
@@ -36,11 +45,17 @@ function readLink(inner: string): Link | null {
 /**
  * Backlog 記法のインライン要素を mdast に変換する。
  *
- * 囲み記号は mapping データから引く（SPEC 2.1.1）。INLINE_DELIMITERS は記号の長い順に
- * 並んでいるため、'''斜体''' を ''太字'' 2つとして誤読しない。
- * 閉じ記号のない記号はただの文字として扱う（解釈不能な入力を通す。SPEC 2.3）。
+ * 囲み記号と「Backlog にしかない記法」は mapping データから引く（SPEC 2.1.1）。
+ * INLINE_DELIMITERS は記号の長い順に並んでいるため、'''斜体''' を ''太字'' 2つとして
+ * 誤読しない。閉じ記号のない記号はただの文字として扱う（SPEC 2.3）。
+ *
+ * @param startLine この文字列が元テキストの何行目から始まるか（警告の行番号に使う）
  */
-export function parseInline(text: string): PhrasingContent[] {
+export function parseInline(
+  text: string,
+  ctx?: ConvertContext,
+  startLine?: number,
+): PhrasingContent[] {
   const nodes: PhrasingContent[] = []
   let buffer = ''
   let index = 0
@@ -52,8 +67,23 @@ export function parseInline(text: string): PhrasingContent[] {
     }
   }
 
+  const lineAt = (offset: number): number =>
+    (startLine ?? 1) + (text.slice(0, offset).match(/\n/g)?.length ?? 0)
+
   while (index < text.length) {
     const rest = text.slice(index)
+
+    const backlogOnly = BACKLOG_ONLY.find(({ pattern }) => pattern.test(rest))
+    if (backlogOnly !== undefined) {
+      const matched = backlogOnly.pattern.exec(rest)?.[0] as string
+      flush()
+      nodes.push({ type: 'text', value: matched })
+      if (ctx !== undefined) {
+        warn(ctx, backlogOnly.reason, matched, lineAt(index))
+      }
+      index += matched.length
+      continue
+    }
 
     const bracketed = BRACKETED.exec(rest)
     if (bracketed !== null) {
@@ -92,7 +122,10 @@ export function parseInline(text: string): PhrasingContent[] {
     const close = text.indexOf(delimiter.backlog, from)
 
     flush()
-    nodes.push({ type: delimiter.mdastType, children: parseInline(text.slice(from, close)) })
+    nodes.push({
+      type: delimiter.mdastType,
+      children: parseInline(text.slice(from, close), ctx, lineAt(from)),
+    })
     index = close + delimiter.backlog.length
   }
 

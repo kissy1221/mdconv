@@ -45,12 +45,12 @@ function readItem(raw: string, line: number): FlatItem | null {
   return { ...marker, raw, line }
 }
 
-function createItem(item: FlatItem): ListItem {
+function createItem(item: FlatItem, ctx: ConvertContext): ListItem {
   return {
     type: 'listItem',
     checked: item.checked,
     spread: false,
-    children: [{ type: 'paragraph', children: parseInline(item.text) }],
+    children: [{ type: 'paragraph', children: parseInline(item.text, ctx, item.line) }],
   }
 }
 
@@ -93,7 +93,7 @@ function buildList(items: readonly FlatItem[], ctx: ConvertContext): List {
     if (current.children.length > 0 && current.ordered !== item.ordered) {
       warn(ctx, WARNING_REASONS.listMarkerMixed, item.raw, item.line)
     }
-    current.children.push(createItem(item))
+    current.children.push(createItem(item, ctx))
   }
 
   return root

@@ -36,13 +36,17 @@ export function parseBlocks(
 ): RootContent[] {
   const nodes: RootContent[] = []
   const pending: string[] = []
+  let pendingFrom = 0
   let index = 0
 
   const flushPending = (): void => {
     if (pending.length === 0) {
       return
     }
-    const paragraph: Paragraph = { type: 'paragraph', children: parseInline(pending.join('\n')) }
+    const paragraph: Paragraph = {
+      type: 'paragraph',
+      children: parseInline(pending.join('\n'), ctx, baseLine + pendingFrom),
+    }
     nodes.push(paragraph)
     pending.length = 0
   }
@@ -67,6 +71,9 @@ export function parseBlocks(
     }
 
     if (matched === null) {
+      if (pending.length === 0) {
+        pendingFrom = index
+      }
       pending.push(line)
       index += 1
       continue
