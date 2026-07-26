@@ -35,14 +35,21 @@ describe('頑健性の性質', () => {
    * - 空白の量（`>a` と `> a`、リストのインデント）は記法上の表現差である
    */
   function normalize(text: string): string {
-    return text
-      .replace(/&#x([0-9a-f]+);/gi, (_, hex: string) =>
-        String.fromCodePoint(Number.parseInt(hex, 16)),
-      )
-      .replace(/&#(\d+);/g, (_, dec: string) => String.fromCodePoint(Number(dec)))
-      .replace(/\\/g, '')
-      .trim()
-      .replace(/\s+/g, ' ')
+    return (
+      text
+        .replace(/&#x([0-9a-f]+);/gi, (_, hex: string) =>
+          String.fromCodePoint(Number.parseInt(hex, 16)),
+        )
+        .replace(/&#(\d+);/g, (_, dec: string) => String.fromCodePoint(Number(dec)))
+        .replace(/\\/g, '')
+        // インラインの囲み記号は記法間で字面が変わるのが正しい挙動
+        // （`**` ⇔ `''`、`*` ⇔ `'''`、`~~` ⇔ `%%`）。囲まれた語が消えれば検出できる
+        .replace(/['*~%_]/g, '')
+        // 表のセルの余白は記法差（GFM は詰め物を入れ、Backlog は入れない）
+        .replace(/\s*\|\s*/g, '|')
+        .trim()
+        .replace(/\s+/g, ' ')
+    )
   }
 
   /**

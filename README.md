@@ -8,7 +8,8 @@ Markdown 記法と Backlog 記法を双方向に変換する、ブラウザ完�
 ## ドキュメント
 
 - [docs/SPEC.md](docs/SPEC.md) — 仕様の単一真実
-- [docs/syntax-mapping.md](docs/syntax-mapping.md) — 記法対応表（変換の正誤判定基準）
+- [packages/converter/src/mapping.ts](packages/converter/src/mapping.ts) — 記法対応表データ（変換の正誤判定基準）
+- [docs/syntax-mapping.md](docs/syntax-mapping.md) — 上記データへの案内
 
 ## 構成
 

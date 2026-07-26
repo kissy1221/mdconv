@@ -2,11 +2,11 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
-    "module": "nodenext",
-    "moduleResolution": "nodenext",
+    // vite.config.ts と plugins/ は Node が直接実行するのではなく Vite がバンドルするため、
+    // 拡張子付き import を要求しない bundler 解決に揃える
     "types": ["node"],
     "allowImportingTsExtensions": true,
     "noEmit": true
   },
-  "include": ["vite.config.ts"]
+  "include": ["vite.config.ts", "plugins"]
 }

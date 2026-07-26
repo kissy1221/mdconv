@@ -6,6 +6,7 @@ import { serializeCode } from './handlers/code.js'
 import { serializeHeading } from './handlers/heading.js'
 import { serializeList } from './handlers/list.js'
 import { serializeParagraph } from './handlers/paragraph.js'
+import { serializeTable } from './handlers/table.js'
 import { serializeThematicBreak } from './handlers/thematic-break.js'
 import { originalText } from './original.js'
 
@@ -21,15 +22,17 @@ export function serializeNode(node: RootContent, ctx: ConvertContext): string {
   trackLine(ctx, node)
   switch (node.type) {
     case 'heading':
-      return serializeHeading(node)
+      return serializeHeading(node, ctx)
     case 'paragraph':
-      return serializeParagraph(node)
+      return serializeParagraph(node, ctx)
     case 'code':
       return serializeCode(node, ctx)
     case 'list':
       return serializeList(node, ctx, 1)
     case 'blockquote':
       return serializeBlockquote(node, ctx)
+    case 'table':
+      return serializeTable(node, ctx)
     case 'thematicBreak':
       return serializeThematicBreak(node, ctx)
     default:

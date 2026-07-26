@@ -42,7 +42,7 @@ function convert(source: string, from: Format, to: Format): ConvertResult
 未実装のもの:
 
 - インライン要素（太字・斜体・打ち消し・リンク・`&color` など）と表は第2段に送っている。段落内のテキストは Markdown 記法のまま保持する
-- [docs/syntax-mapping.md](../../docs/syntax-mapping.md) で 🔬（実機未検証）が付いた項目は挙動を推測せず、警告付きパススルーに倒す
+- [src/mapping.ts](./src/mapping.ts) で `verified: false` の項目は挙動を推測せず、警告付きパススルーに倒す
 
 ## ライセンス
 

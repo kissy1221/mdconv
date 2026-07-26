@@ -4,7 +4,7 @@ import { parseInline } from '../inline.js'
 
 const HEADING = /^(\*{1,6})[ \t]+(.*)$/
 
-export const matchHeading: BlockMatcher = (lines, index) => {
+export const matchHeading: BlockMatcher = (lines, index, ctx, baseLine) => {
   const line = lines[index] ?? ''
   const matched = HEADING.exec(line)
   if (matched === null) {
@@ -15,7 +15,7 @@ export const matchHeading: BlockMatcher = (lines, index) => {
   const heading: Heading = {
     type: 'heading',
     depth: marker.length as Heading['depth'],
-    children: parseInline(text),
+    children: parseInline(text, ctx, baseLine + index),
   }
   return { nodes: [heading], next: index + 1 }
 }

@@ -27,7 +27,7 @@ function serializeListItem(
 
   const [first, ...rest] = item.children
   const head =
-    first !== undefined && first.type === 'paragraph' ? serializeInline(first.children) : ''
+    first !== undefined && first.type === 'paragraph' ? serializeInline(first.children, ctx) : ''
   lines.push(`${prefix}${checkbox} ${head}`.trimEnd())
 
   const tail = first !== undefined && first.type === 'paragraph' ? rest : item.children

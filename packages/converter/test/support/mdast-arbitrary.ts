@@ -1,12 +1,21 @@
 import fc from 'fast-check'
-import type { Blockquote, Code, Heading, List, Paragraph, RootContent } from 'mdast'
+import type {
+  Blockquote,
+  Code,
+  Heading,
+  List,
+  Paragraph,
+  PhrasingContent,
+  RootContent,
+} from 'mdast'
 
 /**
  * 第1段の対象要素のみを生成する。
  * - テキストは Markdown / Backlog どちらでも特別な意味を持たない文字に限定する。
- *   記号（* - + > { }）はインライン記法または行頭記法として再解釈されうるため含めない。
+ *   記号（* - + > { } ' %）はインライン記法または行頭記法として再解釈されうるため含めない。
  *   空白も、行末の連続空白が強制改行として解釈されるため含めない
- *   （インライン記法の変換は第2段のスコープ）
+ * - 囲み記号で表せるインライン記法（太字・斜体・打ち消し）は生成する。入れ子は
+ *   Backlog 側の挙動が未検証で警告パススルーになるため生成しない（mapping の strong-emphasis）
  * - 水平線は Backlog 側に対応記法がなく非可逆のため生成しない（設計 5.2）
  * - コードブロックの言語は Backlog が保持できる java / cs と指定なしに限定する
  */
@@ -16,17 +25,33 @@ const safeText = fc.string({
   maxLength: 16,
 })
 
+/** 囲み記号1つ分。入れ子は作らない */
+const decorated: fc.Arbitrary<PhrasingContent> = fc
+  .tuple(fc.constantFrom('strong', 'emphasis', 'delete') as fc.Arbitrary<'strong'>, safeText)
+  .map(([type, value]) => ({ type, children: [{ type: 'text', value }] }))
+
+/**
+ * 地の文と囲み記法が交互に並ぶ列。text が隣り合うと往復後に1つへ連結されるため、
+ * 必ず間に囲み記法を挟む
+ */
+const phrasing: fc.Arbitrary<PhrasingContent[]> = fc
+  .tuple(safeText, fc.array(fc.tuple(decorated, safeText), { maxLength: 2 }))
+  .map(([lead, rest]) => [
+    { type: 'text' as const, value: lead },
+    ...rest.flatMap(([node, tail]) => [node, { type: 'text' as const, value: tail }]),
+  ])
+
 const heading: fc.Arbitrary<Heading> = fc
-  .tuple(fc.integer({ min: 1, max: 6 }), safeText)
-  .map(([depth, value]) => ({
+  .tuple(fc.integer({ min: 1, max: 6 }), phrasing)
+  .map(([depth, children]) => ({
     type: 'heading',
     depth: depth as Heading['depth'],
-    children: [{ type: 'text', value }],
+    children,
   }))
 
-const paragraph: fc.Arbitrary<Paragraph> = safeText.map((value) => ({
+const paragraph: fc.Arbitrary<Paragraph> = phrasing.map((children) => ({
   type: 'paragraph',
-  children: [{ type: 'text', value }],
+  children,
 }))
 
 // Code values are multi-line to exercise the {code}…{/code} body-accumulation loop

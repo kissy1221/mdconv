@@ -1,6 +1,6 @@
 # 暫定フィクスチャ
 
-出典: Backlog ヘルプセンター「テキスト整形ルール（Backlog記法）」および docs/syntax-mapping.md（公式ヘルプベース）。
+出典: Backlog ヘルプセンター「テキスト整形ルール（Backlog記法）」および packages/converter/src/mapping.ts（公式ヘルプベース）。
 
 **実機で確認したものではない。** Phase 0 の実機検証で入出力ペアが得られたら `../golden/` へ移動して昇格させる。
 `<name>.md` と `<name>.backlog` のペアは双方向で一致することを期待する。非可逆な要素（水平線・目次・
