@@ -1,28 +1,28 @@
+import { fromBacklog } from './backlog/parse/index.js'
+import { toBacklog } from './backlog/serialize/index.js'
+import { createContext } from './context.js'
+import { parseMarkdown } from './markdown/parse.js'
+import { stringifyMarkdown } from './markdown/stringify.js'
 import type { ConvertResult, Format } from './types.js'
 
 /**
  * Markdown / Backlog記法 を双方向に変換する。SPEC 2.4
  *
- * Phase 2（足場）時点のダミー実装。変換ロジックは未実装のため、
- * SPEC 2.4 の「警告付きパススルー」に従い原文をそのまま返し、未実装である旨を warnings に記録する。
+ * 変換不能な要素は黙って落とさず、原文を output に残して warnings に記録する。
+ * 例外は投げない。
  */
 export function convert(source: string, from: Format, to: Format): ConvertResult {
   if (from === to) {
     return { output: source, warnings: [] }
   }
 
-  if (source.length === 0) {
-    return { output: '', warnings: [] }
+  const ctx = createContext(source)
+
+  if (from === 'markdown') {
+    return { output: toBacklog(parseMarkdown(source), ctx), warnings: ctx.warnings }
   }
 
-  return {
-    output: source,
-    warnings: [
-      {
-        line: 1,
-        reason: `${from} → ${to} の変換は未実装のため、原文をそのまま出力しました`,
-        source,
-      },
-    ],
-  }
+  const root = fromBacklog(source, ctx)
+  const output = root.children.length === 0 ? '' : stringifyMarkdown(root)
+  return { output, warnings: ctx.warnings }
 }

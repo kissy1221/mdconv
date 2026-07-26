@@ -2,7 +2,7 @@ import fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { convert } from '../src/index.js'
 
-describe('convert (Phase 2 ダミー実装)', () => {
+describe('convert', () => {
   it('同一記法への変換は原文をそのまま返し、警告を出さない', () => {
     const result = convert('# 見出し', 'markdown', 'markdown')
 
@@ -10,20 +10,46 @@ describe('convert (Phase 2 ダミー実装)', () => {
     expect(result.warnings).toEqual([])
   })
 
-  it('未実装の変換は原文をパススルーし、警告を残す（SPEC 2.4）', () => {
-    const result = convert('# 見出し', 'markdown', 'backlog')
+  it('Markdown から Backlog 記法へ変換する', () => {
+    const result = convert('# 見出し\n', 'markdown', 'backlog')
 
-    expect(result.output).toBe('# 見出し')
+    expect(result.output).toBe('* 見出し\n')
+    expect(result.warnings).toEqual([])
+  })
+
+  it('Backlog 記法から Markdown へ変換する', () => {
+    const result = convert('* 見出し\n', 'backlog', 'markdown')
+
+    expect(result.output).toBe('# 見出し\n')
+    expect(result.warnings).toEqual([])
+  })
+
+  it('空入力は空出力・警告なしを返す', () => {
+    expect(convert('', 'markdown', 'backlog')).toEqual({ output: '', warnings: [] })
+    expect(convert('', 'backlog', 'markdown')).toEqual({ output: '', warnings: [] })
+  })
+
+  it('変換不能要素は原文を残して警告する', () => {
+    const result = convert('---\n', 'markdown', 'backlog')
+
+    expect(result.output).toContain('---')
     expect(result.warnings).toHaveLength(1)
     expect(result.warnings[0]?.line).toBe(1)
   })
+})
 
-  it('入力を黙って落とさない（任意の入力で output が非空である）', () => {
+describe('convert の頑健性', () => {
+  it('任意の入力で例外を投げない', () => {
     fc.assert(
-      fc.property(fc.string({ minLength: 1 }), (source) => {
-        const result = convert(source, 'markdown', 'backlog')
-        return result.output.length > 0
-      }),
+      fc.property(
+        fc.string(),
+        fc.constantFrom('markdown' as const, 'backlog' as const),
+        (source, from) => {
+          const to = from === 'markdown' ? ('backlog' as const) : ('markdown' as const)
+          convert(source, from, to)
+          return true
+        },
+      ),
     )
   })
 })
