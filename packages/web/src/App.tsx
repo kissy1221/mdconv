@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Apparatus } from './components/Apparatus'
 import { Axis } from './components/Axis'
 import { CopyButton } from './components/CopyButton'
+import { DownloadButton } from './components/DownloadButton'
 import { EditorPane } from './components/EditorPane'
 import { NotationPanel } from './components/NotationPanel'
 import { PreviewBody } from './components/PreviewBody'
@@ -11,6 +12,7 @@ import { PreviewToggle } from './components/PreviewToggle'
 import { SampleButton } from './components/SampleButton'
 import { ShareButton } from './components/ShareButton'
 import { revealLine } from './lib/editor'
+import { isTextFile } from './lib/file'
 import { other } from './lib/format'
 import { renderPreview } from './lib/preview'
 import { SAMPLES } from './lib/samples'
@@ -65,6 +67,44 @@ export default function App() {
   const insertSample = useCallback(() => setSource(SAMPLES[driver]), [driver])
 
   const [showPreview, setShowPreview] = useState(false)
+  const [dropping, setDropping] = useState(false)
+
+  // 落としたファイルの中身を編集元に読み込む（SPEC 4.3）。
+  // JSX のハンドラではなく実要素に張る。ドロップ領域は画面全体であり、
+  // クリックできる部品ではないため
+  const container = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const element = container.current
+    if (element === null) {
+      return
+    }
+
+    const onDragOver = (event: DragEvent): void => {
+      event.preventDefault()
+      setDropping(true)
+    }
+    const onDragLeave = (): void => setDropping(false)
+    const onDrop = (event: DragEvent): void => {
+      event.preventDefault()
+      setDropping(false)
+
+      const file = event.dataTransfer?.files[0]
+      if (file === undefined || !isTextFile(file)) {
+        return
+      }
+      void file.text().then(setSource)
+    }
+
+    element.addEventListener('dragover', onDragOver)
+    element.addEventListener('dragleave', onDragLeave)
+    element.addEventListener('drop', onDrop)
+    return () => {
+      element.removeEventListener('dragover', onDragOver)
+      element.removeEventListener('dragleave', onDragLeave)
+      element.removeEventListener('drop', onDrop)
+    }
+  }, [])
+
   const previewHtml = useMemo(
     () => (showPreview ? renderPreview(result.output, other(driver)) : ''),
     [showPreview, result.output, driver],
@@ -98,6 +138,7 @@ export default function App() {
                 onToggle={() => setShowPreview((shown) => !shown)}
               />
               <CopyButton value={result.output} />
+              <DownloadButton value={result.output} format={other(driver)} />
             </div>
           )
         }
@@ -106,7 +147,13 @@ export default function App() {
   })
 
   return (
-    <div className="flex h-full flex-col gap-3 p-3 lg:gap-4 lg:p-4">
+    <div
+      ref={container}
+      className="flex h-full flex-col gap-3 p-3 lg:gap-4 lg:p-4"
+      style={
+        dropping ? { outline: '2px dashed var(--color-md)', outlineOffset: '-6px' } : undefined
+      }
+    >
       <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <h1 className="flex items-baseline gap-2 text-lg font-extrabold tracking-tight">
           mdconv
