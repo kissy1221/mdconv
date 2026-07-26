@@ -1,6 +1,7 @@
 import type { Format } from '@mdconv/converter'
 import CodeMirror, { type ReactCodeMirrorRef } from '@uiw/react-codemirror'
 import type { ReactNode, Ref } from 'react'
+import { backlogLanguage } from '../lib/backlog-language'
 import { editorExtensions } from '../lib/editor'
 import { FORMAT_GLYPH, FORMAT_LABEL, FORMAT_VOICE } from '../lib/format'
 
@@ -80,7 +81,9 @@ export function EditorPane({
             editable={isDriver}
             onChange={onChange}
             onFocus={isDriver ? undefined : onTakeOver}
-            extensions={editorExtensions}
+            extensions={
+              format === 'backlog' ? [...editorExtensions, backlogLanguage] : editorExtensions
+            }
             basicSetup={{ highlightActiveLine: isDriver, highlightActiveLineGutter: isDriver }}
             placeholder={isDriver ? `${FORMAT_LABEL[format]}を貼り付けるか、入力してください` : ''}
           />
