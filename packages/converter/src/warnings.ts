@@ -13,4 +13,6 @@ export const WARNING_REASONS = {
   contents: '#contents（目次）に対応する Markdown 記法がないため、原文のまま出力しました',
   unclosedBlock: '閉じタグがないため、文書末までを同一ブロックとして扱いました',
   unsupportedNode: 'この要素は第1段の変換対象外のため、原文のまま出力しました',
+  listItemBlock:
+    'リスト項目の2つ目以降のブロックは Backlog 記法で項目に従属させられないため、独立したブロックとして出力しました',
 } as const

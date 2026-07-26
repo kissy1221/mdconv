@@ -1,10 +1,11 @@
 import type { List, ListItem } from 'mdast'
-import { type ConvertContext, warn } from '../../../context.js'
+import { type ConvertContext, trackLine, warn } from '../../../context.js'
 import { WARNING_REASONS } from '../../../warnings.js'
 import { serializeNode } from '../index.js'
 import { serializeInline } from '../inline.js'
 
 export function serializeList(node: List, ctx: ConvertContext, depth: number): string {
+  trackLine(ctx, node)
   const marker = node.ordered === true ? '+' : '-'
   if (node.ordered === true && typeof node.start === 'number' && node.start !== 1) {
     warn(ctx, WARNING_REASONS.orderedListStart, String(node.start))
@@ -29,9 +30,14 @@ function serializeListItem(
 
   const tail = first !== undefined && first.type === 'paragraph' ? rest : item.children
   for (const child of tail) {
-    lines.push(
-      child.type === 'list' ? serializeList(child, ctx, depth + 1) : serializeNode(child, ctx),
-    )
+    if (child.type === 'list') {
+      lines.push(serializeList(child, ctx, depth + 1))
+      continue
+    }
+    const serialized = serializeNode(child, ctx)
+    trackLine(ctx, child)
+    warn(ctx, WARNING_REASONS.listItemBlock, serialized)
+    lines.push(serialized)
   }
   return lines.join('\n')
 }
