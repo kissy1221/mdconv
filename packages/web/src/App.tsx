@@ -9,6 +9,7 @@ import { EditorPane } from './components/EditorPane'
 import { NotationPanel } from './components/NotationPanel'
 import { PreviewBody } from './components/PreviewBody'
 import { PreviewToggle } from './components/PreviewToggle'
+import { RoundTripPanel } from './components/RoundTripPanel'
 import { SampleButton } from './components/SampleButton'
 import { ShareButton } from './components/ShareButton'
 import { revealLine } from './lib/editor'
@@ -164,6 +165,7 @@ export default function App() {
             build={() => buildShareUrl(window.location.href, { driver, source })}
             disabled={isEmpty}
           />
+          <RoundTripPanel source={source} driver={driver} disabled={isEmpty} />
           <NotationPanel />
           <p className="stamp rounded-full border border-ink bg-sheet px-2.5 py-1">
             サーバーに送信しません
