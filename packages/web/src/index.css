@@ -1,1 +1,60 @@
 @import "tailwindcss";
+
+@theme {
+  --color-ink: #1a1235;
+  --color-ink-soft: #5b5379;
+  --color-ink-faint: #8f88a8;
+  --color-ground: #f2efff;
+  --color-sheet: #ffffff;
+  --color-md: #3538cd;
+  --color-blg: #c2246b;
+  --color-signal: #d2600a;
+  --color-rule: rgb(26 18 53 / 0.14);
+
+  --radius-card: 0.875rem;
+  --radius-chip: 0.5rem;
+
+  /* 影があるものは押せる。装飾ではなく操作可能性の印 */
+  --shadow-pop: 3px 3px 0 var(--color-ink);
+  --shadow-pop-sm: 2px 2px 0 var(--color-ink);
+
+  /* 外部フォントは CSP (font-src 'self') で読めないためシステムフォントのみ。
+     UI はサンセリフ、等幅は本当にコードである場所だけに使う */
+  --font-mono:
+    ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Hiragino Kaku Gothic ProN",
+    "Noto Sans JP", monospace;
+  --font-sans: system-ui, -apple-system, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+}
+
+/* UI ラベル */
+@utility stamp {
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-ground);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+}
