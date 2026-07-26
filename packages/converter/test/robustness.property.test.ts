@@ -25,6 +25,69 @@ describe('頑健性の性質', () => {
     )
   })
 
+  /**
+   * 内容が残ったかどうかだけを見るための正規化。次の2つは仕様上の差分であり
+   * 「黙って落とした」ことにはならないため吸収する。
+   * - バックスラッシュ: エスケープは出力側で必要なぶんを再計算する仕様であり、
+   *   入力のバックスラッシュを機械的に維持しない（syntax-mapping.md 2章「エスケープ」）
+   * - 数値文字参照: remark-stringify は記号に飲まれる文字を `&#x61;` の形で出力する。
+   *   字面は変わるが文字は保たれているため復号して比べる
+   * - 空白の量（`>a` と `> a`、リストのインデント）は記法上の表現差である
+   */
+  function normalize(text: string): string {
+    return text
+      .replace(/&#x([0-9a-f]+);/gi, (_, hex: string) =>
+        String.fromCodePoint(Number.parseInt(hex, 16)),
+      )
+      .replace(/&#(\d+);/g, (_, dec: string) => String.fromCodePoint(Number(dec)))
+      .replace(/\\/g, '')
+      .replace(/\s+/g, '')
+  }
+
+  /**
+   * 行頭のブロックマーカーを落とす。マーカーは記法間で字面が変わるのが正しい挙動
+   * （`# ` ⇔ `* `、`1. ` ⇔ `+ `、`- ` の深さ表現、`+ + a` のような入れ子）なので、
+   * 比較の対象はマーカーより後ろの内容とする。ATX 見出しの行末の閉じ記号
+   * （`# a #` の末尾 `#`）も CommonMark 上は構文であって内容ではないため落とす。
+   * 行そのものが消える欠陥（隣接ブロックの飲み込み等）はこれでも検出できる。
+   */
+  function stripMarker(line: string): string {
+    let rest = line
+    for (;;) {
+      const stripped = rest
+        .replace(/^[ \t]*(?:>[ \t]*)+/, '')
+        .replace(/^[ \t]*(?:#{1,6}|[*+-]+|\d+[.)])(?=[ \t])[ \t]*/, '')
+        .replace(/[ \t]+#+[ \t]*$/, '')
+      if (stripped === rest) {
+        return rest
+      }
+      rest = stripped
+    }
+  }
+
+  it('入力の各非空行は output か warnings[].source のどちらかに残る（黙って落とさない）', () => {
+    fc.assert(
+      fc.property(messySource, (source) => {
+        for (const from of ['markdown', 'backlog'] as const) {
+          const to = from === 'markdown' ? ('backlog' as const) : ('markdown' as const)
+          const { output, warnings } = convert(source, from, to)
+          const haystacks = [output, ...warnings.map((w) => w.source)].map(normalize)
+
+          for (const line of source.split('\n')) {
+            // 記号だけの行は失われうる「内容」を持たない（マーカーそのものは変換対象）
+            if (!/[\p{L}\p{N}]/u.test(line)) {
+              continue
+            }
+            const text = normalize(stripMarker(line))
+            const kept = haystacks.some((haystack) => haystack.includes(text))
+            expect({ from, text, kept }).toEqual({ from, text, kept: true })
+          }
+        }
+      }),
+      { numRuns: 1000 },
+    )
+  })
+
   it('警告の行番号は 1 以上、かつ元テキストの行数以内である', () => {
     fc.assert(
       fc.property(messySource, (source) => {
