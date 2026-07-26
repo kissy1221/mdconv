@@ -64,4 +64,18 @@ describe('リストのパース', () => {
     expect(markdown).toBe('- a\n  1. b\n')
     expect(warnings).toEqual([])
   })
+
+  it('深度が2以上飛ぶ場合、空の親項目を補う', () => {
+    const { markdown, warnings } = parse('- a\n--- c\n')
+
+    expect(markdown).toBe('- a\n  - - c\n')
+    expect(warnings).toEqual([])
+  })
+
+  it('深度が飛んだ後に飛ばされた深さへ戻る場合、中間の項目が失われない', () => {
+    const { markdown, warnings } = parse('- a\n--- c\n-- b\n')
+
+    expect(markdown).toBe('- a\n  - - c\n  - b\n')
+    expect(warnings).toEqual([])
+  })
 })
