@@ -1,0 +1,75 @@
+import fc from 'fast-check'
+import type { Blockquote, Code, Heading, List, Paragraph, RootContent } from 'mdast'
+
+/**
+ * 第1段の対象要素のみを生成する。
+ * - テキストは Markdown / Backlog どちらでも特別な意味を持たない文字に限定する。
+ *   記号（* - + > { }）はインライン記法または行頭記法として再解釈されうるため含めない。
+ *   空白も、行末の連続空白が強制改行として解釈されるため含めない
+ *   （インライン記法の変換は第2段のスコープ）
+ * - 水平線は Backlog 側に対応記法がなく非可逆のため生成しない（設計 5.2）
+ * - コードブロックの言語は Backlog が保持できる java / cs と指定なしに限定する
+ */
+const safeText = fc.string({
+  unit: fc.constantFrom('a', 'b', 'c', 'x', 'y', 'z', 'あ', 'い', 'う'),
+  minLength: 1,
+  maxLength: 16,
+})
+
+const heading: fc.Arbitrary<Heading> = fc
+  .tuple(fc.integer({ min: 1, max: 6 }), safeText)
+  .map(([depth, value]) => ({
+    type: 'heading',
+    depth: depth as Heading['depth'],
+    children: [{ type: 'text', value }],
+  }))
+
+const paragraph: fc.Arbitrary<Paragraph> = safeText.map((value) => ({
+  type: 'paragraph',
+  children: [{ type: 'text', value }],
+}))
+
+const code: fc.Arbitrary<Code> = fc
+  .tuple(fc.constantFrom<string | null>(null, 'java', 'cs'), safeText)
+  .map(([lang, value]) => ({ type: 'code', lang, meta: null, value }))
+
+const blockquote: fc.Arbitrary<Blockquote> = fc
+  .array(paragraph, { minLength: 1, maxLength: 2 })
+  .map((children) => ({ type: 'blockquote', children }))
+
+function listOfDepth(depth: number): fc.Arbitrary<List> {
+  const item = fc
+    .tuple(paragraph, fc.constantFrom<boolean | null>(null, true, false))
+    .map(([content, checked]) => ({
+      type: 'listItem' as const,
+      checked,
+      spread: false,
+      children: [content],
+    }))
+
+  const nestedItem =
+    depth <= 1
+      ? item
+      : fc.tuple(item, listOfDepth(depth - 1)).map(([base, nested]) => ({
+          ...base,
+          children: [...base.children, nested],
+        }))
+
+  return fc
+    .tuple(fc.boolean(), fc.array(nestedItem, { minLength: 1, maxLength: 3 }))
+    .map(([ordered, children]) => ({
+      type: 'list',
+      ordered,
+      start: ordered ? 1 : null,
+      spread: false,
+      children,
+    }))
+}
+
+export const blockArbitrary: fc.Arbitrary<RootContent> = fc.oneof(
+  heading,
+  paragraph,
+  code,
+  blockquote,
+  listOfDepth(3),
+)
