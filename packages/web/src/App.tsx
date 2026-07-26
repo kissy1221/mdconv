@@ -5,6 +5,7 @@ import { Apparatus } from './components/Apparatus'
 import { Axis } from './components/Axis'
 import { CopyButton } from './components/CopyButton'
 import { EditorPane } from './components/EditorPane'
+import { NotationPanel } from './components/NotationPanel'
 import { SampleButton } from './components/SampleButton'
 import { revealLine } from './lib/editor'
 import { other } from './lib/format'
@@ -74,9 +75,12 @@ export default function App() {
           mdconv
           <span className="text-sm font-bold text-ink-soft">Markdown ⇔ Backlog記法</span>
         </h1>
-        <p className="stamp rounded-full border border-ink bg-sheet px-2.5 py-1">
-          サーバーに送信しません
-        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <NotationPanel />
+          <p className="stamp rounded-full border border-ink bg-sheet px-2.5 py-1">
+            サーバーに送信しません
+          </p>
+        </div>
       </header>
 
       <main className="flex min-h-0 flex-1 flex-col lg:flex-row">

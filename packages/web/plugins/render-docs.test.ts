@@ -1,63 +1,53 @@
+import { MAPPINGS } from '@mdconv/converter/mapping'
 import { describe, expect, it } from 'vitest'
-import { countUnverified, renderDocsPage } from './render-docs'
+import { renderDocsPage } from './render-docs'
 
-describe('renderDocsPage', () => {
-  it('見出しに id を振る（記法別アンカーのため。SPEC 8章）', () => {
-    const html = renderDocsPage('## ブロック要素\n')
+const html = renderDocsPage()
 
-    expect(html).toContain('id="ブロック要素"')
-    expect(html).not.toContain('user-content-')
+describe('対応表ページ', () => {
+  it('すべての記法を載せる', () => {
+    for (const mapping of MAPPINGS) {
+      expect(html, `${mapping.id} が出ていない`).toContain(`id="${mapping.id}"`)
+      expect(html).toContain(mapping.name)
+    }
   })
 
-  it('GFM の表を変換する', () => {
-    const html = renderDocsPage('| a | b |\n| --- | --- |\n| 1 | 2 |\n')
-
-    expect(html).toContain('<table>')
-    expect(html).toContain('<th>a</th>')
+  it('記法ごとにアンカーを振る（SPEC 8章のロングテール向け）', () => {
+    expect(html).toContain('id="code-block"')
+    expect(html).toContain('href="#code-block"')
   })
 
-  it('生 HTML を除去する（SPEC 7章 S-3）', () => {
-    const html = renderDocsPage(
-      '段落\n\n<script>alert(1)</script>\n\n<img src=x onerror="alert(1)">\n',
-    )
-
-    expect(html).not.toContain('<script>alert(1)</script>')
-    expect(html).not.toContain('onerror')
+  it('実装者向けの注記は出さない', () => {
+    for (const mapping of MAPPINGS) {
+      if (mapping.devNote !== undefined) {
+        expect(html, `${mapping.id} の devNote が漏れている`).not.toContain(mapping.devNote)
+      }
+    }
   })
 
-  it('javascript: リンクを除去する（SPEC 7章 S-3）', () => {
-    const html = renderDocsPage('[踏むな](javascript:alert(1))\n')
-
-    expect(html).not.toContain('javascript:alert')
+  it('内部の型名や出典メモを出さない', () => {
+    expect(html).not.toContain('ConvertResult')
+    expect(html).not.toContain('mdast')
+    expect(html).not.toContain('SPEC')
   })
 
-  it('未検証項目があればその件数を冒頭に明示する', () => {
-    const html = renderDocsPage('| # | 項目 |\n| --- | --- |\n| V-1 | あ |\n| V-2 | い |\n')
+  it('未検証の記法にはその印を付ける', () => {
+    const hasUnverified = MAPPINGS.some((mapping) => !mapping.verified)
 
-    expect(html).toContain('この表の検証状況')
-    expect(html).toContain('2 項目')
-    expect(html).toContain('実機で未検証')
+    expect(html.includes('未検証')).toBe(hasUnverified)
   })
 
-  it('未検証項目が無ければ実機確認済みとして書く', () => {
-    const html = renderDocsPage('# 対応表\n\n未検証の項目はありません。\n')
-
-    expect(html).toContain('この表の検証状況')
-    expect(html).toContain('実機で確認')
-    expect(html).not.toContain('実機で未検証')
+  it('記法に含まれる山かっこをエスケープする', () => {
+    // `<b>` や `<url>` をそのまま書くとタグとして解釈される
+    expect(html).not.toContain('<b> などのタグ')
+    expect(html).toContain('&lt;b&gt;')
   })
 
   it('非公式である旨を載せる（SPEC 9章）', () => {
-    expect(renderDocsPage('# 表\n')).toContain('株式会社ヌーラボとは無関係の非公式ツール')
-  })
-})
-
-describe('countUnverified', () => {
-  it('V-n を重複なく数える', () => {
-    expect(countUnverified('V-1 と V-2、再掲の V-1')).toBe(2)
+    expect(html).toContain('株式会社ヌーラボとは無関係の非公式ツール')
   })
 
-  it('V-n が無ければ 0', () => {
-    expect(countUnverified('検証項目なし')).toBe(0)
+  it('変換ツールへ戻る導線がある', () => {
+    expect(html).toContain('href="/"')
   })
 })
