@@ -156,9 +156,9 @@ export default function App() {
       }
     >
       <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <h1 className="flex items-baseline gap-2 text-lg font-extrabold tracking-tight">
-          mdconv
-          <span className="text-sm font-bold text-ink-soft">Markdown ⇔ Backlog記法</span>
+        <h1 className="flex flex-wrap items-baseline gap-x-2 text-lg font-extrabold tracking-tight">
+          Markdown ⇔ Backlog記法 変換
+          <span className="text-sm font-bold text-ink-faint">mdconv</span>
         </h1>
         <div className="flex flex-wrap items-center gap-2">
           <ShareButton

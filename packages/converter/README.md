@@ -2,8 +2,6 @@
 
 Markdown 記法と Backlog 記法を双方向に変換するエンジン。DOM 非依存の純粋 TypeScript。
 
-> パッケージ名 `@mdconv` は仮称です（SPEC.md Q-3 未解消）。
-
 ## 使い方
 
 ```ts
