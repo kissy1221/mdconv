@@ -37,7 +37,12 @@ function convert(source: string, from: Format, to: Format): ConvertResult
 
 ## 状態
 
-Phase 2（足場）時点ではダミー実装。記法対応は [docs/syntax-mapping.md](../../docs/syntax-mapping.md) に従い Phase 3 で実装する。
+第1段として、表を除くブロック要素（見出し・箇条書き・番号付きリスト・チェックリスト・引用・コードブロック・水平線・`#contents`）を双方向に変換する。
+
+未実装のもの:
+
+- インライン要素（太字・斜体・打ち消し・リンク・`&color` など）と表は第2段に送っている。段落内のテキストは Markdown 記法のまま保持する
+- [docs/syntax-mapping.md](../../docs/syntax-mapping.md) で 🔬（実機未検証）が付いた項目は挙動を推測せず、警告付きパススルーに倒す
 
 ## ライセンス
 
