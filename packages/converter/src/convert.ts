@@ -1,28 +1,38 @@
+import { fromBacklog } from './backlog/parse/index.js'
+import { toBacklog } from './backlog/serialize/index.js'
+import { createContext } from './context.js'
+import { parseMarkdown } from './markdown/parse.js'
+import { stringifyMarkdown } from './markdown/stringify.js'
 import type { ConvertResult, Format } from './types.js'
+import { WARNING_REASONS } from './warnings.js'
 
 /**
  * Markdown / Backlog記法 を双方向に変換する。SPEC 2.4
  *
- * Phase 2（足場）時点のダミー実装。変換ロジックは未実装のため、
- * SPEC 2.4 の「警告付きパススルー」に従い原文をそのまま返し、未実装である旨を warnings に記録する。
+ * 変換不能な要素は黙って落とさず、原文を output に残して warnings に記録する。
+ * 例外は投げない。remark / mdast-util 系が内部アサーションで例外を投げる入力が
+ * 実在するため、変換パイプライン全体を捕捉し、失敗時は原文をそのまま返す
+ * （design 6.1）。
  */
 export function convert(source: string, from: Format, to: Format): ConvertResult {
   if (from === to) {
     return { output: source, warnings: [] }
   }
 
-  if (source.length === 0) {
-    return { output: '', warnings: [] }
-  }
+  const ctx = createContext(source)
 
-  return {
-    output: source,
-    warnings: [
-      {
-        line: 1,
-        reason: `${from} → ${to} の変換は未実装のため、原文をそのまま出力しました`,
-        source,
-      },
-    ],
+  try {
+    if (from === 'markdown') {
+      return { output: toBacklog(parseMarkdown(source), ctx), warnings: ctx.warnings }
+    }
+
+    const root = fromBacklog(source, ctx)
+    const output = root.children.length === 0 ? '' : stringifyMarkdown(root)
+    return { output, warnings: ctx.warnings }
+  } catch {
+    return {
+      output: source,
+      warnings: [...ctx.warnings, { line: 1, reason: WARNING_REASONS.parseFailed, source }],
+    }
   }
 }
