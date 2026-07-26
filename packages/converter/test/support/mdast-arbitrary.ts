@@ -29,8 +29,14 @@ const paragraph: fc.Arbitrary<Paragraph> = safeText.map((value) => ({
   children: [{ type: 'text', value }],
 }))
 
+// Code values are multi-line to exercise the {code}…{/code} body-accumulation loop
+// in src/backlog/parse/matchers/code.ts across multiple lines during round-trip tests.
+const codeValue = fc
+  .array(safeText, { minLength: 1, maxLength: 3 })
+  .map((lines) => lines.join('\n'))
+
 const code: fc.Arbitrary<Code> = fc
-  .tuple(fc.constantFrom<string | null>(null, 'java', 'cs'), safeText)
+  .tuple(fc.constantFrom<string | null>(null, 'java', 'cs'), codeValue)
   .map(([lang, value]) => ({ type: 'code', lang, meta: null, value }))
 
 const blockquote: fc.Arbitrary<Blockquote> = fc
