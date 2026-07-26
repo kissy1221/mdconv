@@ -1,1 +1,53 @@
 @import "tailwindcss";
+
+@theme {
+  --color-ink: #0e1b24;
+  --color-ink-soft: #4a5c68;
+  --color-ink-faint: #7d8b95;
+  --color-ground: #e7ecef;
+  --color-sheet: #ffffff;
+  --color-md: #1f4f8f;
+  --color-blg: #7a3a63;
+  --color-signal: #9a5b00;
+  --color-rule: rgb(14 27 36 / 0.14);
+
+  /* UI は等幅、散文だけサンセリフ。外部フォントは CSP (font-src 'self') で読めないため
+     システムフォントのみで組む */
+  --font-mono:
+    ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Hiragino Kaku Gothic ProN",
+    "Noto Sans JP", monospace;
+  --font-sans: system-ui, -apple-system, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+}
+
+/* 計測機器の刻印。UI ラベル共通 */
+@utility stamp {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-ground);
+    color: var(--color-ink);
+    font-family: var(--font-mono);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+}

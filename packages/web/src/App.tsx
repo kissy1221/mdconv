@@ -1,55 +1,74 @@
-import { convert } from '@mdconv/converter'
-import CodeMirror from '@uiw/react-codemirror'
-import { useMemo, useState } from 'react'
+import { convert, type Format } from '@mdconv/converter'
+import type { ReactCodeMirrorRef } from '@uiw/react-codemirror'
+import { useCallback, useMemo, useRef, useState } from 'react'
+import { Apparatus } from './components/Apparatus'
+import { Axis } from './components/Axis'
+import { CopyButton } from './components/CopyButton'
+import { EditorPane } from './components/EditorPane'
+import { revealLine } from './lib/editor'
+import { other } from './lib/format'
 
-/**
- * Phase 2（足場）の骨格。
- * driver 切替コミット・警告リスト・コピーボタン（SPEC 2.5 / 4.1）は Phase 4 で実装する。
- */
 export default function App() {
+  // 真実の状態はこの2つだけ（SPEC 2.5）
+  const [driver, setDriver] = useState<Format>('markdown')
   const [source, setSource] = useState('')
-  const result = useMemo(() => convert(source, 'markdown', 'backlog'), [source])
+
+  const result = useMemo(() => convert(source, driver, other(driver)), [source, driver])
+
+  const markdownRef = useRef<ReactCodeMirrorRef>(null)
+  const backlogRef = useRef<ReactCodeMirrorRef>(null)
+
+  // 反対ペインへ移るときに現在の出力を原文としてコミットする。
+  // 非可逆変換によるユーザー原文の破壊を、この1回に限定する（SPEC 2.5）
+  const flip = useCallback(() => {
+    setSource(result.output)
+    setDriver(other(driver))
+  }, [result.output, driver])
+
+  const jump = useCallback(
+    (line: number) => {
+      const view = (driver === 'markdown' ? markdownRef : backlogRef).current?.view
+      if (view) {
+        revealLine(view, line)
+      }
+    },
+    [driver],
+  )
+
+  const panes = (['markdown', 'backlog'] as const).map((format) => {
+    const isDriver = driver === format
+    return (
+      <EditorPane
+        key={format}
+        format={format}
+        value={isDriver ? source : result.output}
+        isDriver={isDriver}
+        onChange={isDriver ? setSource : undefined}
+        onTakeOver={flip}
+        editorRef={format === 'markdown' ? markdownRef : backlogRef}
+        actions={isDriver ? undefined : <CopyButton value={result.output} />}
+      />
+    )
+  })
 
   return (
-    <div className="flex min-h-svh flex-col gap-4 p-6">
-      <header>
-        <h1 className="text-xl font-semibold">Markdown ⇔ Backlog記法 変換</h1>
-        <p className="text-sm text-gray-500">
-          足場（Phase 2）。変換エンジンは未実装のため入力がそのまま出力されます。
-        </p>
+    <div className="flex h-full flex-col gap-3 p-3 lg:gap-4 lg:p-4">
+      <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h1 className="font-mono text-sm tracking-tight">
+          mdconv<span className="text-ink-faint"> / Markdown ⇔ Backlog記法</span>
+        </h1>
+        <p className="stamp text-ink-faint">入力はこのブラウザから出ません</p>
       </header>
 
-      <main className="grid flex-1 grid-cols-1 gap-4 md:grid-cols-2">
-        <section className="flex flex-col gap-2">
-          <h2 className="text-sm font-medium">Markdown</h2>
-          <CodeMirror
-            className="flex-1 overflow-hidden rounded border border-gray-300 text-left"
-            height="100%"
-            value={source}
-            onChange={setSource}
-          />
-        </section>
-
-        <section className="flex flex-col gap-2">
-          <h2 className="text-sm font-medium">Backlog記法</h2>
-          <CodeMirror
-            className="flex-1 overflow-hidden rounded border border-gray-300 text-left"
-            height="100%"
-            value={result.output}
-            readOnly
-          />
-        </section>
+      <main className="flex min-h-0 flex-1 flex-col lg:flex-row">
+        {panes[0]}
+        <Axis driver={driver} onFlip={flip} />
+        {panes[1]}
       </main>
 
-      <section aria-label="警告" className="text-sm text-amber-700">
-        {result.warnings.map((warning) => (
-          <p key={`${warning.line}:${warning.reason}`}>
-            L{warning.line}: {warning.reason}
-          </p>
-        ))}
-      </section>
+      <Apparatus warnings={result.warnings} driver={driver} onJump={jump} />
 
-      <footer className="text-xs text-gray-500">
+      <footer className="font-sans text-xs text-ink-faint">
         本サービスは株式会社ヌーラボとは無関係の非公式ツールです。
       </footer>
     </div>
