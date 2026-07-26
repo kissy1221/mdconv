@@ -1,11 +1,20 @@
 import type { Root } from 'mdast'
 import type { ConvertContext } from '../../context.js'
 import { type BlockMatcher, parseBlocks } from './block.js'
+import { matchCodeBlock } from './matchers/code.js'
+import { matchContents } from './matchers/contents.js'
 import { matchHeading } from './matchers/heading.js'
 import { matchParagraph } from './matchers/paragraph.js'
+import { matchQuoteBlock } from './matchers/quote-block.js'
 
-/** 判定順。段落は必ず最後に置く */
-const MATCHERS: readonly BlockMatcher[] = [matchHeading, matchParagraph]
+/** 判定順。囲みブロックを先に、段落は必ず最後に置く */
+const MATCHERS: readonly BlockMatcher[] = [
+  matchCodeBlock,
+  matchQuoteBlock,
+  matchContents,
+  matchHeading,
+  matchParagraph,
+]
 
 /** Backlog 記法を mdast に解析する */
 export function fromBacklog(source: string, ctx: ConvertContext): Root {
