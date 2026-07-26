@@ -1,6 +1,7 @@
 import type { Root, RootContent } from 'mdast'
 import { type ConvertContext, trackLine, warn } from '../../context.js'
 import { WARNING_REASONS } from '../../warnings.js'
+import { serializeCode } from './handlers/code.js'
 import { serializeHeading } from './handlers/heading.js'
 import { serializeParagraph } from './handlers/paragraph.js'
 import { originalText } from './original.js'
@@ -20,6 +21,8 @@ export function serializeNode(node: RootContent, ctx: ConvertContext): string {
       return serializeHeading(node)
     case 'paragraph':
       return serializeParagraph(node)
+    case 'code':
+      return serializeCode(node, ctx)
     default:
       return passthrough(node, ctx)
   }
