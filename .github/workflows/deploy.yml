@@ -1,7 +1,10 @@
 name: Deploy
 
+# PR ごとのプレビュー（SPEC 6.1）は、Cloudflare 側に Worker が存在しないと
+# `versions upload` が実行できないため、いったん外している。
+# Q-3（プロダクト名）確定 → wrangler.toml の name 確定 → 初回 deploy の順で
+# Worker を作成したのち、pull_request トリガと Upload preview version step を戻すこと。
 on:
-  pull_request:
   push:
     branches: [main]
 
@@ -14,7 +17,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      pull-requests: write
     steps:
       - uses: actions/checkout@v5
 
@@ -35,18 +37,8 @@ jobs:
       - name: Build
         run: pnpm build
 
-      # PR: 一時プレビューURL（SPEC 6.1）。マージで破棄される
-      - name: Upload preview version
-        if: github.event_name == 'pull_request'
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: versions upload
-
       # main: 本番デプロイ。手動デプロイ禁止（SPEC 6.1）
       - name: Deploy to production
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
