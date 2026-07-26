@@ -1,6 +1,6 @@
 import { convert, type Format } from '@mdconv/converter'
 import type { ReactCodeMirrorRef } from '@uiw/react-codemirror'
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Apparatus } from './components/Apparatus'
 import { Axis } from './components/Axis'
 import { CopyButton } from './components/CopyButton'
@@ -9,15 +9,36 @@ import { NotationPanel } from './components/NotationPanel'
 import { PreviewBody } from './components/PreviewBody'
 import { PreviewToggle } from './components/PreviewToggle'
 import { SampleButton } from './components/SampleButton'
+import { ShareButton } from './components/ShareButton'
 import { revealLine } from './lib/editor'
 import { other } from './lib/format'
 import { renderPreview } from './lib/preview'
 import { SAMPLES } from './lib/samples'
+import { buildShareUrl, decodeShare } from './lib/share'
+import { loadState, saveState } from './lib/storage'
+
+/**
+ * 初期状態は、共有URL → 直近の保存 → 空 の順に採る。
+ * 共有URL を開いた人には、その中身が最優先で見えるべきだから。
+ */
+function initialState(): { driver: Format; source: string } {
+  const shared = decodeShare(window.location.hash)
+  if (shared !== null) {
+    return shared
+  }
+  return loadState() ?? { driver: 'markdown', source: '' }
+}
 
 export default function App() {
+  const [initial] = useState(initialState)
   // 真実の状態はこの2つだけ（SPEC 2.5）
-  const [driver, setDriver] = useState<Format>('markdown')
-  const [source, setSource] = useState('')
+  const [driver, setDriver] = useState<Format>(initial.driver)
+  const [source, setSource] = useState(initial.source)
+
+  // 直近の1件だけを持つ（SPEC 4.3）
+  useEffect(() => {
+    saveState({ driver, source })
+  }, [driver, source])
 
   const result = useMemo(() => convert(source, driver, other(driver)), [source, driver])
 
@@ -92,6 +113,10 @@ export default function App() {
           <span className="text-sm font-bold text-ink-soft">Markdown ⇔ Backlog記法</span>
         </h1>
         <div className="flex flex-wrap items-center gap-2">
+          <ShareButton
+            build={() => buildShareUrl(window.location.href, { driver, source })}
+            disabled={isEmpty}
+          />
           <NotationPanel />
           <p className="stamp rounded-full border border-ink bg-sheet px-2.5 py-1">
             サーバーに送信しません
