@@ -23,7 +23,11 @@ jobs:
           version: 2026.7.13
 
       - name: Enable corepack
-        run: corepack enable
+        # corepack は pnpm を Node のインストール先 bin に置くが、PATH に載るのは
+        # mise の shims だけなので、reshim しないと後続ステップから pnpm を引けない
+        run: |
+          corepack enable
+          mise reshim
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
