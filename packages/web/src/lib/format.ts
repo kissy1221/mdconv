@@ -15,3 +15,9 @@ export const FORMAT_VOICE: Record<Format, string> = {
   markdown: 'var(--color-md)',
   backlog: 'var(--color-blg)',
 }
+
+/** その記法を一文字で表す記号。見出しの記法は対応表の1行目でもある */
+export const FORMAT_GLYPH: Record<Format, string> = {
+  markdown: '#',
+  backlog: '*',
+}

@@ -29,39 +29,42 @@ export function Apparatus({ warnings, driver, onJump }: ApparatusProps) {
   return (
     <section
       aria-label="変換できなかったもの"
-      className="flex max-h-64 min-h-0 flex-col border border-rule bg-sheet"
+      className="flex max-h-64 min-h-0 flex-col overflow-hidden rounded-card border-2 border-ink bg-sheet"
     >
-      <header className="flex items-baseline gap-3 border-b border-rule px-3 py-2">
+      <header className="flex items-center gap-2.5 border-b-2 border-ink px-3 py-2">
         <span
-          className="font-mono text-base tabular-nums"
-          style={{ color: warnings.length > 0 ? 'var(--color-signal)' : 'var(--color-ink-faint)' }}
+          className="flex size-7 items-center justify-center rounded-md border-2 border-ink font-mono text-sm font-bold tabular-nums"
+          style={{
+            backgroundColor: warnings.length > 0 ? 'var(--color-signal)' : 'var(--color-sheet)',
+            color: warnings.length > 0 ? 'var(--color-sheet)' : 'var(--color-ink-faint)',
+          }}
         >
-          {String(warnings.length).padStart(2, '0')}
+          {warnings.length}
         </span>
-        <span className="stamp text-ink-soft">変換できなかったもの</span>
+        <span className="text-sm font-bold">変換できなかったもの</span>
         <span className="stamp ml-auto text-ink-faint">{FORMAT_LABEL[driver]}の行番号</span>
       </header>
 
       {warnings.length === 0 ? (
-        <p className="px-3 py-4 font-sans text-sm text-ink-faint">
+        <p className="px-3 py-4 text-sm text-ink-soft">
           すべて変換できました。失われた記法はありません。
         </p>
       ) : (
-        <ul className="min-h-0 divide-y divide-rule overflow-y-auto">
+        <ul className="min-h-0 divide-y-2 divide-rule overflow-y-auto">
           {rows.map(({ warning, key }) => (
             <li key={key}>
               <button
                 type="button"
                 onClick={() => onJump(warning.line)}
-                className="flex w-full items-baseline gap-3 px-3 py-2 text-left transition-colors hover:bg-ground"
+                className="flex w-full items-center gap-3 px-3 py-2 text-left transition-colors hover:bg-ground"
               >
                 <span
-                  className="stamp shrink-0 tabular-nums"
-                  style={{ color: 'var(--color-signal)' }}
+                  className="stamp shrink-0 rounded-full border-2 border-ink px-2 py-0.5 tabular-nums"
+                  style={{ backgroundColor: 'var(--color-signal)', color: 'var(--color-sheet)' }}
                 >
                   L{warning.line}
                 </span>
-                <span className="min-w-0 flex-1 font-sans text-sm leading-relaxed text-ink">
+                <span className="min-w-0 flex-1 text-sm leading-relaxed text-ink">
                   {warning.reason}
                 </span>
                 <code

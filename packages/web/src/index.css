@@ -1,30 +1,37 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #0e1b24;
-  --color-ink-soft: #4a5c68;
-  --color-ink-faint: #7d8b95;
-  --color-ground: #e7ecef;
+  --color-ink: #1a1235;
+  --color-ink-soft: #5b5379;
+  --color-ink-faint: #8f88a8;
+  --color-ground: #f2efff;
   --color-sheet: #ffffff;
-  --color-md: #1f4f8f;
-  --color-blg: #7a3a63;
-  --color-signal: #9a5b00;
-  --color-rule: rgb(14 27 36 / 0.14);
+  --color-md: #3538cd;
+  --color-blg: #c2246b;
+  --color-signal: #d2600a;
+  --color-rule: rgb(26 18 53 / 0.14);
 
-  /* UI は等幅、散文だけサンセリフ。外部フォントは CSP (font-src 'self') で読めないため
-     システムフォントのみで組む */
+  --radius-card: 0.875rem;
+  --radius-chip: 0.5rem;
+
+  /* 影があるものは押せる。装飾ではなく操作可能性の印 */
+  --shadow-pop: 4px 4px 0 var(--color-ink);
+  --shadow-pop-sm: 2px 2px 0 var(--color-ink);
+
+  /* 外部フォントは CSP (font-src 'self') で読めないためシステムフォントのみ。
+     UI はサンセリフ、等幅は本当にコードである場所だけに使う */
   --font-mono:
     ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Hiragino Kaku Gothic ProN",
     "Noto Sans JP", monospace;
   --font-sans: system-ui, -apple-system, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
 }
 
-/* 計測機器の刻印。UI ラベル共通 */
+/* UI ラベル */
 @utility stamp {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.6875rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.08em;
 }
 
 @layer base {
@@ -42,12 +49,12 @@
     margin: 0;
     background: var(--color-ground);
     color: var(--color-ink);
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-ink);
+    outline: 3px solid var(--color-ink);
     outline-offset: 2px;
   }
 }

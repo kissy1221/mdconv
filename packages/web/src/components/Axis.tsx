@@ -1,5 +1,5 @@
 import type { Format } from '@mdconv/converter'
-import { FORMAT_LABEL, FORMAT_VOICE, other } from '../lib/format'
+import { FORMAT_GLYPH, FORMAT_LABEL, FORMAT_VOICE, other } from '../lib/format'
 
 interface AxisProps {
   driver: Format
@@ -7,43 +7,45 @@ interface AxisProps {
 }
 
 /**
- * 変換の軸。2つのペインの間に立ち、向きを示すと同時に切り替えるコントロールでもある。
- * 押すと現在の変換結果が編集元にコミットされる（SPEC 2.5）。
+ * 変換の軸。この製品が何をするのかを記号の対応そのもので示し、
+ * 押すと向きが反転して現在の変換結果が編集元にコミットされる（SPEC 2.5）。
  */
 export function Axis({ driver, onFlip }: AxisProps) {
   const to = other(driver)
 
   return (
-    <div className="relative flex shrink-0 items-center justify-center py-3 lg:w-16 lg:flex-col lg:py-0">
-      <span
-        aria-hidden="true"
-        className="absolute inset-x-0 top-1/2 h-px bg-rule lg:inset-x-auto lg:inset-y-0 lg:left-1/2 lg:h-auto lg:w-px"
-      />
-
+    <div className="flex shrink-0 items-center justify-center py-2 lg:w-24 lg:py-0">
       <button
         type="button"
         onClick={onFlip}
         title={`${FORMAT_LABEL[to]}を編集元にする`}
-        className="relative flex size-11 items-center justify-center rounded-full border border-rule bg-sheet transition-transform duration-300 ease-out hover:-translate-y-0.5 lg:hover:translate-x-0.5 lg:hover:translate-y-0"
+        className="flex items-center gap-2 rounded-chip border-2 border-ink bg-sheet px-3 py-2 shadow-pop transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_var(--color-ink)] active:translate-x-1 active:translate-y-1 active:shadow-none"
       >
         <span className="sr-only">変換方向を入れ替えて{FORMAT_LABEL[to]}を編集元にする</span>
-        <svg
+        <span
           aria-hidden="true"
-          viewBox="0 0 24 24"
-          className="size-5 transition-transform duration-300 ease-out lg:rotate-90"
-          style={{
-            transform: driver === 'markdown' ? undefined : 'rotate(180deg)',
-            color: FORMAT_VOICE[driver],
-          }}
+          className="font-mono text-lg leading-none font-bold"
+          style={{ color: FORMAT_VOICE[driver] }}
         >
+          {FORMAT_GLYPH[driver]}
+        </span>
+        <svg aria-hidden="true" viewBox="0 0 20 12" className="w-5 shrink-0">
           <path
-            d="M4 12h15M13 6l6 6-6 6"
+            d="M1 6h15M12 1.5L17 6l-5 4.5"
             fill="none"
             stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="square"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           />
         </svg>
+        <span
+          aria-hidden="true"
+          className="font-mono text-lg leading-none font-bold"
+          style={{ color: FORMAT_VOICE[to] }}
+        >
+          {FORMAT_GLYPH[to]}
+        </span>
       </button>
     </div>
   )

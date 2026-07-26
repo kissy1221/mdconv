@@ -4,9 +4,9 @@ import { Decoration, type DecorationSet, EditorView } from '@codemirror/view'
 /** ジャンプ先の行を示す残像を消すまでの時間 */
 const FLAG_DURATION_MS = 2000
 
-const SELECTION = 'rgb(31 79 143 / 0.18)'
-const ACTIVE_LINE = 'rgb(14 27 36 / 0.035)'
-const FLAGGED_LINE = 'rgb(154 91 0 / 0.12)'
+const SELECTION = 'rgb(53 56 205 / 0.20)'
+const ACTIVE_LINE = 'rgb(26 18 53 / 0.05)'
+const FLAGGED_LINE = 'rgb(210 96 10 / 0.16)'
 
 /**
  * エディタ内部のスタイル。CodeMirror は自前で DOM を持つ非React部品なので、
@@ -39,7 +39,7 @@ export const editorTheme = EditorView.theme(
     // 警告からジャンプした行の残像。装置と本文をつなぐ唯一の視覚的リンク
     '.cm-flagged': {
       backgroundColor: FLAGGED_LINE,
-      boxShadow: 'inset 2px 0 0 var(--color-signal)',
+      boxShadow: 'inset 3px 0 0 var(--color-signal)',
     },
   },
   { dark: false },

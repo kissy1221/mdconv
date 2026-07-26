@@ -2,7 +2,7 @@ import type { Format } from '@mdconv/converter'
 import CodeMirror, { type ReactCodeMirrorRef } from '@uiw/react-codemirror'
 import type { ReactNode, Ref } from 'react'
 import { editorExtensions } from '../lib/editor'
-import { FORMAT_LABEL, FORMAT_VOICE } from '../lib/format'
+import { FORMAT_GLYPH, FORMAT_LABEL, FORMAT_VOICE } from '../lib/format'
 
 interface EditorPaneProps {
   format: Format
@@ -28,16 +28,38 @@ export function EditorPane({
   const voice = FORMAT_VOICE[format]
 
   return (
-    <section
-      className="flex min-h-0 min-w-0 flex-1 flex-col border border-rule bg-sheet"
-      style={{ borderTopColor: isDriver ? voice : undefined, borderTopWidth: isDriver ? 2 : 1 }}
-    >
-      <header className="flex items-center justify-between gap-3 border-b border-rule px-3 py-2">
-        <div className="flex items-baseline gap-2">
-          <span className="stamp" style={{ color: voice }}>
+    <section className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-card border-2 border-ink bg-sheet">
+      <header
+        className="flex items-center justify-between gap-3 border-b-2 border-ink px-3 py-2"
+        style={{ backgroundColor: isDriver ? voice : 'transparent' }}
+      >
+        <div className="flex items-center gap-2">
+          <span
+            aria-hidden="true"
+            className="flex size-6 items-center justify-center rounded-md border-2 border-ink font-mono text-sm font-bold leading-none"
+            style={{
+              backgroundColor: isDriver ? 'var(--color-sheet)' : voice,
+              color: isDriver ? voice : 'var(--color-sheet)',
+            }}
+          >
+            {FORMAT_GLYPH[format]}
+          </span>
+          <span
+            className="text-sm font-bold"
+            style={{ color: isDriver ? 'var(--color-sheet)' : 'var(--color-ink)' }}
+          >
             {FORMAT_LABEL[format]}
           </span>
-          <span className="stamp text-ink-faint">{isDriver ? '編集中' : '変換結果'}</span>
+          <span
+            className="stamp rounded-full px-2 py-0.5"
+            style={
+              isDriver
+                ? { backgroundColor: 'var(--color-sheet)', color: voice }
+                : { color: 'var(--color-ink-faint)' }
+            }
+          >
+            {isDriver ? '編集中' : '変換結果'}
+          </span>
         </div>
         {actions}
       </header>

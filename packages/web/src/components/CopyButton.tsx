@@ -34,7 +34,7 @@ export function CopyButton({ value, onCopied }: CopyButtonProps) {
       type="button"
       onClick={copy}
       disabled={value.length === 0}
-      className="stamp flex items-center gap-1.5 border border-ink bg-ink px-2.5 py-1 text-sheet transition-colors hover:bg-ink-soft hover:border-ink-soft disabled:border-rule disabled:bg-transparent disabled:text-ink-faint"
+      className="stamp flex items-center gap-1.5 rounded-chip border-2 border-ink bg-sheet px-2.5 py-1 text-ink shadow-pop-sm transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[3px_3px_0_var(--color-ink)] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none disabled:translate-none disabled:border-rule disabled:text-ink-faint disabled:shadow-none"
     >
       <svg aria-hidden="true" viewBox="0 0 16 16" className="size-3.5">
         {state === 'copied' ? (
@@ -42,16 +42,17 @@ export function CopyButton({ value, onCopied }: CopyButtonProps) {
             d="M3 8.5l3.5 3.5L13 5"
             fill="none"
             stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="square"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           />
         ) : (
           <path
             d="M5.5 2.5h8v10M2.5 5.5h8v8h-8z"
             fill="none"
             stroke="currentColor"
-            strokeWidth="1.2"
-            strokeLinecap="square"
+            strokeWidth="1.6"
+            strokeLinejoin="round"
           />
         )}
       </svg>
