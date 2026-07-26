@@ -41,7 +41,8 @@ describe('頑健性の性質', () => {
       )
       .replace(/&#(\d+);/g, (_, dec: string) => String.fromCodePoint(Number(dec)))
       .replace(/\\/g, '')
-      .replace(/\s+/g, '')
+      .trim()
+      .replace(/\s+/g, ' ')
   }
 
   /**
@@ -54,10 +55,13 @@ describe('頑健性の性質', () => {
   function stripMarker(line: string): string {
     let rest = line
     for (;;) {
-      const stripped = rest
+      let stripped = rest
         .replace(/^[ \t]*(?:>[ \t]*)+/, '')
         .replace(/^[ \t]*(?:#{1,6}|[*+-]+|\d+[.)])(?=[ \t])[ \t]*/, '')
-        .replace(/[ \t]+#+[ \t]*$/, '')
+      // ATX 見出しの閉じ記号は、行が `#` で開く見出し行のときにだけ意味を持つ
+      if (/^[ \t]*#{1,6}[ \t]/.test(rest)) {
+        stripped = stripped.replace(/[ \t]+#+[ \t]*$/, '')
+      }
       if (stripped === rest) {
         return rest
       }
