@@ -7,12 +7,14 @@ import { matchHeading } from './matchers/heading.js'
 import { matchList } from './matchers/list.js'
 import { matchParagraph } from './matchers/paragraph.js'
 import { matchQuoteBlock } from './matchers/quote-block.js'
+import { matchQuoteLine } from './matchers/quote-line.js'
 
 /** 判定順。囲みブロックを先に、段落は必ず最後に置く */
 const MATCHERS: readonly BlockMatcher[] = [
   matchCodeBlock,
   matchQuoteBlock,
   matchContents,
+  matchQuoteLine,
   matchHeading,
   matchList,
   matchParagraph,
