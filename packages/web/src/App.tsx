@@ -182,7 +182,7 @@ export default function App() {
       <Apparatus warnings={result.warnings} driver={driver} onJump={jump} />
 
       <footer className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-faint">
-        <a href="/docs/syntax-mapping.html" className="font-bold text-ink underline">
+        <a href="/docs/syntax-mapping" className="font-bold text-ink underline">
           記法対応表
         </a>
         <span>本サービスは株式会社ヌーラボとは無関係の非公式ツールです。</span>

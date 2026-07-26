@@ -18,7 +18,7 @@
 | 目的 | 見る場所 |
 |---|---|
 | 変換の正誤判定（実装の根拠） | `packages/converter/src/mapping.ts` |
-| ユーザー向けの対応表 | ビルド後の `/docs/syntax-mapping.html`、またはアプリの「記法対応表」ボタン |
+| ユーザー向けの対応表 | ビルド後の `/docs/syntax-mapping`、またはアプリの「記法対応表」ボタン |
 | 実機検証の進み具合 | 同データの `verified` フィールド。`unverifiedMappings()` で列挙できる |
 
 ## 実機検証について
