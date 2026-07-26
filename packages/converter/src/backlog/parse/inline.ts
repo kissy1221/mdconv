@@ -73,6 +73,20 @@ export function parseInline(
   while (index < text.length) {
     const rest = text.slice(index)
 
+    // バックスラッシュは次の1文字を記法から外す
+    if (text[index] === '\\' && index + 1 < text.length) {
+      buffer += text[index + 1]
+      index += 2
+      continue
+    }
+
+    if (rest.startsWith('&br;')) {
+      flush()
+      nodes.push({ type: 'break' })
+      index += 4
+      continue
+    }
+
     const backlogOnly = BACKLOG_ONLY.find(({ pattern }) => pattern.test(rest))
     if (backlogOnly !== undefined) {
       const matched = backlogOnly.pattern.exec(rest)?.[0] as string

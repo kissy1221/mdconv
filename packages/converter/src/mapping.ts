@@ -382,7 +382,7 @@ export const MAPPINGS: readonly NotationMapping[] = [
     note: '表のセルの中で改行できるのは Backlog では &br; だけです。',
     devNote: 'V-7。md の表セル内 <br> との対応が未検証',
     verified: false,
-    implemented: false,
+    implemented: true,
   },
   {
     id: 'escape',
@@ -394,7 +394,7 @@ export const MAPPINGS: readonly NotationMapping[] = [
     note: 'エスケープが必要な記号は記法ごとに違うため、変換時に付け直します。',
     devNote: '入力のバックスラッシュを機械的に維持せず、出力側で必要なエスケープを再計算する',
     verified: true,
-    implemented: false,
+    implemented: true,
   },
   {
     id: 'inline-html',

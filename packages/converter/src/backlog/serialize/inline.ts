@@ -16,6 +16,20 @@ function asMarkdown(nodes: PhrasingContent[]): string {
   }).trimEnd()
 }
 
+/**
+ * 地の文が Backlog 側で記法として読み直されないように、記号を打ち消す。
+ * エスケープは入力のバックスラッシュを維持するのではなく、出力側で必要なぶんを
+ * 付け直す（mapping の escape）。
+ */
+function escapeBacklog(text: string): string {
+  return text.replace(/'''|''|%%|\[\[|&br;/g, (matched) =>
+    matched
+      .split('')
+      .map((character) => `\\${character}`)
+      .join(''),
+  )
+}
+
 /** 囲み記号の入れ子（太字の中の斜体など）があるか */
 function hasNestedDelimiter(nodes: PhrasingContent[]): boolean {
   return nodes.some((node) => {
@@ -41,7 +55,11 @@ function serializeNode(node: PhrasingContent, ctx: ConvertContext): string {
   }
 
   if (node.type === 'text') {
-    return node.value
+    return escapeBacklog(node.value)
+  }
+
+  if (node.type === 'break') {
+    return '&br;'
   }
 
   if (node.type === 'link') {
