@@ -16,8 +16,10 @@ describe('parseBlocks の前進保証', () => {
     const nodes = parseBlocks(lines, ctx, 1, [neverAdvances])
 
     // どのマッチャも実質的にマッチしなかった扱いになり、
-    // 呼び出し側の index += 1 フォールバックで2行とも消費される
-    expect(nodes).toEqual([])
+    // 2行とも保留バッファ経由で1つの段落に確定する（行は失われない）
+    expect(nodes).toHaveLength(1)
+    expect(nodes[0]?.type).toBe('paragraph')
+    expect((nodes[0] as Paragraph).children[0]).toMatchObject({ type: 'text', value: 'a\nb' })
     expect(ctx.line).toBe(2)
   }, 1000)
 

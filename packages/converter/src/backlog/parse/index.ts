@@ -5,11 +5,14 @@ import { matchCodeBlock } from './matchers/code.js'
 import { matchContents } from './matchers/contents.js'
 import { matchHeading } from './matchers/heading.js'
 import { matchList } from './matchers/list.js'
-import { matchParagraph } from './matchers/paragraph.js'
 import { matchQuoteBlock } from './matchers/quote-block.js'
 import { matchQuoteLine } from './matchers/quote-line.js'
 
-/** 判定順。囲みブロックを先に、段落は必ず最後に置く */
+/**
+ * 判定順。囲みブロックを先に置く。
+ * 段落マッチャは存在しない。どのマッチャも成立しない行は parseBlocks が
+ * 保留バッファに溜めて段落に確定する（block.ts 参照）。
+ */
 const MATCHERS: readonly BlockMatcher[] = [
   matchCodeBlock,
   matchQuoteBlock,
@@ -17,7 +20,6 @@ const MATCHERS: readonly BlockMatcher[] = [
   matchQuoteLine,
   matchHeading,
   matchList,
-  matchParagraph,
 ]
 
 /** Backlog 記法を mdast に解析する */
