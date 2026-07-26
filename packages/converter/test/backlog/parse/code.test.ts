@@ -75,6 +75,22 @@ describe('コードブロック・引用ブロック・目次のパース', () =
     expect(warnings[0]?.reason).toBe(WARNING_REASONS.blockquoteBlockContent)
   })
 
+  it('{quote} が > 行を含む場合も原文のまま残して警告する', () => {
+    const { markdown, warnings } = parse('{quote}\n> a\n{/quote}\n')
+
+    expect(markdown).toBe('{quote}\n> a\n{/quote}\n')
+    expect(warnings).toHaveLength(1)
+    expect(warnings[0]?.reason).toBe(WARNING_REASONS.blockquoteBlockContent)
+  })
+
+  it('{quote} が >> 行を含む場合も原文のまま残して警告する', () => {
+    const { markdown, warnings } = parse('{quote}\n>> a\n{/quote}\n')
+
+    expect(markdown).toBe('{quote}\n>> a\n{/quote}\n')
+    expect(warnings).toHaveLength(1)
+    expect(warnings[0]?.reason).toBe(WARNING_REASONS.blockquoteBlockContent)
+  })
+
   it('複数段落だけの {quote} は従来どおり > 形式に変換する', () => {
     const { markdown, warnings } = parse('{quote}\na\n\nb\n{/quote}\n')
 

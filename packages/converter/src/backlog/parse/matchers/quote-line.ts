@@ -2,6 +2,7 @@ import type { BlockContent, Blockquote, Paragraph } from 'mdast'
 import { warn } from '../../../context.js'
 import { WARNING_REASONS } from '../../../warnings.js'
 import type { BlockMatcher } from '../block.js'
+import { opensBlock } from '../block-start.js'
 import { parseInline } from '../inline.js'
 
 const NESTED = /^>{2,}/
@@ -37,6 +38,20 @@ export const matchQuoteLine: BlockMatcher = (lines, index, ctx, baseLine) => {
     }
     body.push(matched[1] ?? '')
     cursor += 1
+  }
+
+  // 段落以外のブロックを含む引用行は Backlog 側の挙動が未検証（設計 5.1）。
+  // 推測せず原文のまま残す（matchQuoteBlock と同じ規則）
+  if (body.some(opensBlock)) {
+    const original = lines.slice(index, cursor).join('\n')
+    warn(ctx, WARNING_REASONS.blockquoteBlockContent, original, baseLine + index)
+    // text ノードだと行頭記号がエスケープされ原文を保てない。html ノードは無加工で
+    // 出力されるため、原文をそのまま残す用途にはこちらを使う（設計 5.3）
+    const paragraph: Paragraph = {
+      type: 'paragraph',
+      children: [{ type: 'html', value: original }],
+    }
+    return { nodes: [paragraph], next: cursor }
   }
 
   const children: BlockContent[] = body

@@ -37,4 +37,38 @@ describe('引用行のパース', () => {
     expect(warnings[0]?.reason).toBe(WARNING_REASONS.nestedBlockquote)
     expect(warnings[0]?.source).toBe('>> nested')
   })
+
+  it('> 行がコードブロックを含む場合は原文のまま残して警告する', () => {
+    const { markdown, warnings } = parse('> {code}\n> x\n> {/code}\n')
+
+    expect(markdown).toBe('> {code}\n> x\n> {/code}\n')
+    expect(warnings).toHaveLength(1)
+    expect(warnings[0]?.reason).toBe(WARNING_REASONS.blockquoteBlockContent)
+    expect(warnings[0]?.source).toBe('> {code}\n> x\n> {/code}')
+    expect(warnings[0]?.line).toBe(1)
+  })
+
+  it('> 行が箇条書きを含む場合も原文のまま残して警告する', () => {
+    const { markdown, warnings } = parse('> - a\n')
+
+    expect(markdown).toBe('> - a\n')
+    expect(warnings).toHaveLength(1)
+    expect(warnings[0]?.reason).toBe(WARNING_REASONS.blockquoteBlockContent)
+  })
+
+  it('> 行が見出しを含む場合も原文のまま残して警告する', () => {
+    const { markdown, warnings } = parse('> * h\n')
+
+    expect(markdown).toBe('> * h\n')
+    expect(warnings).toHaveLength(1)
+    expect(warnings[0]?.reason).toBe(WARNING_REASONS.blockquoteBlockContent)
+  })
+
+  it('> 行が #contents を含む場合も原文のまま残して警告する', () => {
+    const { markdown, warnings } = parse('> #contents\n')
+
+    expect(markdown).toBe('> #contents\n')
+    expect(warnings).toHaveLength(1)
+    expect(warnings[0]?.reason).toBe(WARNING_REASONS.blockquoteBlockContent)
+  })
 })
