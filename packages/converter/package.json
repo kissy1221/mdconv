@@ -29,8 +29,16 @@
     "test": "vitest run"
   },
   "devDependencies": {
+    "@types/mdast": "^4.0.4",
+    "@types/node": "^24.13.3",
     "fast-check": "^4.9.0",
     "typescript": "~6.0.3",
     "vitest": "^4.1.10"
+  },
+  "dependencies": {
+    "remark-gfm": "^4.0.1",
+    "remark-parse": "^11.0.0",
+    "remark-stringify": "^11.0.0",
+    "unified": "^11.0.5"
   }
 }
