@@ -11,6 +11,8 @@ describe('フィクスチャの読み込み', () => {
 
 for (const set of ['provisional', 'golden'] as const) {
   const fixtures = loadFixtures(set)
+  // golden フィクスチャは Phase 0 の実機検証まで空であり、空の describe は作成しない
+  if (fixtures.length === 0) continue
 
   describe(`ゴールデンテスト (${set}): ${fixtures.length} 件`, () => {
     for (const fixture of fixtures) {
