@@ -3,7 +3,11 @@ import type { ConvertContext } from '../../context.js'
 
 export interface MatchResult {
   nodes: RootContent[]
-  /** 次に処理する行の添字 */
+  /**
+   * 次に処理する行の添字。
+   * 不変条件: 呼び出し時に渡された index より必ず大きいこと（next > index）。
+   * これを満たさない結果は parseBlocks 側で非マッチ扱いとし、無限ループを防ぐ。
+   */
   next: number
 }
 
@@ -37,7 +41,8 @@ export function parseBlocks(
     let matched = false
     for (const matcher of matchers) {
       const result = matcher(lines, index, ctx, baseLine)
-      if (result !== null) {
+      // next が前進しない結果は非マッチ扱いにし、無限ループを防ぐ（不変条件は MatchResult 参照）
+      if (result !== null && result.next > index) {
         nodes.push(...result.nodes)
         index = result.next
         matched = true
