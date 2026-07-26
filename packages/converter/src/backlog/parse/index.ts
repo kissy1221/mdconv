@@ -4,6 +4,7 @@ import { type BlockMatcher, parseBlocks } from './block.js'
 import { matchCodeBlock } from './matchers/code.js'
 import { matchContents } from './matchers/contents.js'
 import { matchHeading } from './matchers/heading.js'
+import { matchList } from './matchers/list.js'
 import { matchParagraph } from './matchers/paragraph.js'
 import { matchQuoteBlock } from './matchers/quote-block.js'
 
@@ -13,6 +14,7 @@ const MATCHERS: readonly BlockMatcher[] = [
   matchQuoteBlock,
   matchContents,
   matchHeading,
+  matchList,
   matchParagraph,
 ]
 

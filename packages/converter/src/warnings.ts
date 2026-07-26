@@ -17,4 +17,6 @@ export const WARNING_REASONS = {
   unsupportedNode: 'この要素は第1段の変換対象外のため、原文のまま出力しました',
   listItemBlock:
     'リスト項目の2つ目以降のブロックは Backlog 記法で項目に従属させられないため、独立したブロックとして出力しました',
+  listMarkerMixed:
+    '同じ深さで箇条書きと番号付きリストのマーカーが混在していたため、先頭項目の種別に統一しました',
 } as const
