@@ -187,12 +187,12 @@ export const MAPPINGS: readonly NotationMapping[] = [
     markdown: '| a | b | と区切り行',
     backlog: '| a | b |（行末の h でヘッダー行、セル先頭の ~ でヘッダーセル）',
     support: 'oneway',
-    note: '第2段で対応予定です。いまは変換せず原文のまま残します。',
+    note: '先頭行をヘッダーとして変換します。Markdown の列そろえは Backlog にないため失われ、Backlog の途中行のヘッダー指定は Markdown で表現できません。',
     devNote:
       'blg→md: ~ による列ヘッダー・任意位置のヘッダーセルは GFM で表現不能。GFM の列アライメントは Backlog 側に対応なし',
     verified: true,
-    implemented: false,
-    warning: 'unsupportedNode',
+    implemented: true,
+    warning: 'tableHeader',
   },
   {
     id: 'thematic-break',

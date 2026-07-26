@@ -7,6 +7,7 @@ import { matchHeading } from './matchers/heading.js'
 import { matchList } from './matchers/list.js'
 import { matchQuoteBlock } from './matchers/quote-block.js'
 import { matchQuoteLine } from './matchers/quote-line.js'
+import { matchTable } from './matchers/table.js'
 
 /**
  * 判定順。囲みブロックを先に置く。
@@ -20,6 +21,7 @@ const MATCHERS: readonly BlockMatcher[] = [
   matchQuoteLine,
   matchHeading,
   matchList,
+  matchTable,
 ]
 
 /** Backlog 記法を mdast に解析する */

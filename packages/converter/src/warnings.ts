@@ -26,5 +26,8 @@ export const WARNING_REASONS = {
   inlineHtml: 'Backlog は HTML に対応していないため、原文のまま出力しました',
   inlineDelimiterNest:
     '太字と斜体を重ねた記法は Backlog 側の挙動が未確定のため、原文のまま出力しました',
+  tableAlignment: '表の列そろえは Backlog 記法にないため失われました',
+  tableHeader:
+    'Backlog の表のヘッダー指定は Markdown で表現できない位置にあるため、先頭行をヘッダーとして出力しました',
   parseFailed: '変換処理が失敗したため、原文をそのまま出力しました',
 } as const
