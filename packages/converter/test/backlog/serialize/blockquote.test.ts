@@ -31,6 +31,33 @@ describe('引用と水平線のシリアライズ', () => {
     expect(warnings[0]?.reason).toBe(WARNING_REASONS.nestedBlockquote)
   })
 
+  it('引用内のコードブロックは原文のまま出力し警告する', () => {
+    const markdown = '> ```\n> code\n> ```\n'
+    const { output, warnings } = serialize(markdown)
+
+    expect(output).toBe('> ```\n> code\n> ```\n')
+    expect(warnings).toHaveLength(1)
+    expect(warnings[0]?.reason).toBe(WARNING_REASONS.blockquoteBlockContent)
+  })
+
+  it('引用内のリストは原文のまま出力し警告する', () => {
+    const markdown = '> - a\n> - b\n'
+    const { output, warnings } = serialize(markdown)
+
+    expect(output).toBe('> - a\n> - b\n')
+    expect(warnings).toHaveLength(1)
+    expect(warnings[0]?.reason).toBe(WARNING_REASONS.blockquoteBlockContent)
+  })
+
+  it('引用内の見出しは原文のまま出力し警告する', () => {
+    const markdown = '> # heading\n'
+    const { output, warnings } = serialize(markdown)
+
+    expect(output).toBe('> # heading\n')
+    expect(warnings).toHaveLength(1)
+    expect(warnings[0]?.reason).toBe(WARNING_REASONS.blockquoteBlockContent)
+  })
+
   it('水平線は原文のまま出力して警告する', () => {
     const { output, warnings } = serialize('---\n')
 

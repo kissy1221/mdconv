@@ -8,6 +8,8 @@ export const WARNING_REASONS = {
   codeLanguage:
     'コードブロックの言語指定は Backlog 記法で表現できないため失われました（Backlog が明記する言語は java / cs のみ）',
   nestedBlockquote: '2段以上のネスト引用は Backlog 側の挙動が未確定のため、原文のまま出力しました',
+  blockquoteBlockContent:
+    '段落以外のブロックを含む引用は Backlog 側の挙動が未確定のため、原文のまま出力しました',
   thematicBreak:
     '水平線に対応する Backlog 記法がありません。Backlog では「---」が3階層目の箇条書きとして解釈されるため、意味は保存されません',
   contents: '#contents（目次）に対応する Markdown 記法がないため、原文のまま出力しました',
