@@ -150,7 +150,7 @@ export default function App() {
   return (
     <div
       ref={container}
-      className="flex h-full flex-col gap-3 p-3 lg:gap-4 lg:p-4"
+      className="flex min-h-svh flex-col gap-3 p-3 lg:gap-4 lg:p-4"
       style={
         dropping ? { outline: '2px dashed var(--color-md)', outlineOffset: '-6px' } : undefined
       }

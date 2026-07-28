@@ -39,10 +39,9 @@
     color-scheme: light;
   }
 
-  html,
-  body,
+  /* アプリは最初の画面を占め、その下に静的な説明が続く（SPEC 8章） */
   #root {
-    height: 100%;
+    min-height: 100svh;
   }
 
   body {
@@ -135,5 +134,67 @@
   }
   .preview :where(input[type="checkbox"]) {
     margin-right: 0.4em;
+  }
+}
+
+/* クローラと、JavaScript を待たない読者のための静的な説明（SPEC 8章） */
+@layer components {
+  .about {
+    max-width: 52rem;
+    margin: 0 auto;
+    padding: 2rem 1rem 4rem;
+    color: var(--color-ink);
+    line-height: 1.9;
+  }
+  .about h2 {
+    font-size: 1.25rem;
+    font-weight: 800;
+    margin: 0 0 0.75rem;
+  }
+  .about h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    margin: 2rem 0 0.5rem;
+  }
+  .about p {
+    margin: 0 0 0.75rem;
+    color: var(--color-ink-soft);
+  }
+  .about a {
+    color: var(--color-md);
+    font-weight: 700;
+  }
+  .about code {
+    font-family: var(--font-mono);
+    font-size: 0.8125em;
+    background: var(--color-sheet);
+    border: 1px solid var(--color-rule);
+    padding: 0.1em 0.35em;
+    border-radius: 0.25rem;
+  }
+  .about table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 0.875rem;
+    display: block;
+    overflow-x: auto;
+  }
+  .about th,
+  .about td {
+    border: 1px solid var(--color-rule);
+    padding: 0.4em 0.6em;
+    text-align: left;
+    white-space: nowrap;
+  }
+  .about th {
+    background: var(--color-sheet);
+  }
+  .about dt {
+    font-weight: 700;
+    margin-top: 0.75rem;
+  }
+  .about dd {
+    margin: 0.25rem 0 0;
+    color: var(--color-ink-soft);
   }
 }
