@@ -51,3 +51,12 @@ describe('対応表ページ', () => {
     expect(html).toContain('href="/"')
   })
 })
+
+describe('公開URL', () => {
+  // Workers の static assets は拡張子なしを正規とし、.html 付きは 307 で転送する。
+  // canonical が転送されるURLを指していると SEO 上の評価が分散する
+  it('canonical は転送されない正規のパスを指す', () => {
+    expect(html).toContain('href="https://mdconv.app/docs/syntax-mapping"')
+    expect(html).not.toContain('syntax-mapping.html')
+  })
+})

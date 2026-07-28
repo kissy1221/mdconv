@@ -91,7 +91,7 @@ export function NotationPanel() {
           </div>
 
           <footer className="border-t border-rule px-4 py-2 text-xs text-ink-faint">
-            <a href="/docs/syntax-mapping.html" className="font-bold text-ink underline">
+            <a href="/docs/syntax-mapping" className="font-bold text-ink underline">
               対応表のページを開く
             </a>
           </footer>

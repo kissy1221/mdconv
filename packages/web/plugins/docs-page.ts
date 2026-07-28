@@ -1,6 +1,9 @@
 import type { Plugin } from 'vite'
 import { renderDocsPage } from './render-docs'
 
+// 書き出しは .html だが、Workers の static assets は拡張子を落としたパスを正規とし、
+// .html 付きのアクセスはそちらへ 307 で転送する。リンクと canonical は
+// 転送先（/docs/syntax-mapping）を指すこと
 const OUTPUT = 'docs/syntax-mapping.html'
 
 /**
@@ -19,7 +22,7 @@ export function docsPage(): Plugin {
 
     // 開発中も同じ経路で確認できるようにする
     configureServer(server) {
-      server.middlewares.use(`/${OUTPUT}`, (_request, response) => {
+      server.middlewares.use('/docs/syntax-mapping', (_request, response) => {
         response.setHeader('Content-Type', 'text/html; charset=utf-8')
         response.end(renderDocsPage())
       })
