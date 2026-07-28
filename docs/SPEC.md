@@ -248,6 +248,7 @@ CodeMirror 6 は自前で DOM / EditorState を持つ非Reactコンポーネン�
 | S-2 | CSP で外部接続を構造的に遮断する（`default-src 'self'` 基調、`connect-src` を最小化）。「送信しません」を検証可能な主張にする |
 | S-3 | プレビュー機能には `rehype-sanitize` を必須で挟む。共有URL機能導入時のXSS経路（細工URL経由の生HTML/`javascript:`）を遮断する。**共有URL実装より先に導入すること** |
 | S-4 | スクリプト注入型のトラッキング・広告を導入しない |
+| S-5 | HSTS を返す（2026-07-28 追記）。`.app` はプリロード済み TLD でブラウザは常に HTTPS を使うが、ヘッダを自分で返すことで配信側の設定に依存しない |
 
 ---
 
