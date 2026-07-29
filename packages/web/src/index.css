@@ -137,14 +137,26 @@
   }
 }
 
-/* クローラと、JavaScript を待たない読者のための静的な説明（SPEC 8章） */
+/* クローラと、JavaScript を待たない読者のための静的な説明（SPEC 8章）。
+   アプリの続きに見えないよう、背景を白に変えた全幅のバンドとして区切る */
 @layer components {
   .about {
-    max-width: 52rem;
-    margin: 0 auto;
-    padding: 2rem 1rem 4rem;
+    background: var(--color-sheet);
+    border-top: 1px solid var(--color-rule);
     color: var(--color-ink);
     line-height: 1.9;
+  }
+  .about-inner {
+    max-width: 52rem;
+    margin: 0 auto;
+    padding: 2.5rem 1rem 4rem;
+  }
+  .about .about-label {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--color-ink-faint);
+    margin: 0 0 1rem;
   }
   .about h2 {
     font-size: 1.25rem;
@@ -167,7 +179,7 @@
   .about code {
     font-family: var(--font-mono);
     font-size: 0.8125em;
-    background: var(--color-sheet);
+    background: var(--color-ground);
     border: 1px solid var(--color-rule);
     padding: 0.1em 0.35em;
     border-radius: 0.25rem;
@@ -187,7 +199,7 @@
     white-space: nowrap;
   }
   .about th {
-    background: var(--color-sheet);
+    background: var(--color-ground);
   }
   .about dt {
     font-weight: 700;

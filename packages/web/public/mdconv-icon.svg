@@ -1,0 +1,46 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <title>mdconv app icon</title>
+  <desc>Markdown and Backlog notation panels connected by bidirectional conversion arrows.</desc>
+
+  <!-- App-style hard shadow -->
+  <rect x="42" y="46" width="442" height="438" rx="108" fill="#1A1235"/>
+
+  <!-- Ground -->
+  <rect x="28" y="28" width="442" height="442" rx="108" fill="#F2EFFF" stroke="#1A1235" stroke-width="16"/>
+
+  <!-- Markdown panel -->
+  <rect x="78" y="108" width="150" height="296" rx="42" fill="#3538CD" stroke="#1A1235" stroke-width="12"/>
+
+  <!-- Backlog panel -->
+  <rect x="284" y="108" width="150" height="296" rx="42" fill="#C2246B" stroke="#1A1235" stroke-width="12"/>
+
+  <!-- Markdown hash -->
+  <g stroke="#FFFFFF" stroke-width="20" stroke-linecap="round">
+    <path d="M126 188L112 326"/>
+    <path d="M181 188L167 326"/>
+    <path d="M101 232H195"/>
+    <path d="M96 285H190"/>
+  </g>
+
+  <!-- Backlog asterisk -->
+  <g stroke="#FFFFFF" stroke-width="19" stroke-linecap="round">
+    <path d="M359 195V317"/>
+    <path d="M306 226L412 286"/>
+    <path d="M306 286L412 226"/>
+  </g>
+
+  <!-- Conversion hub -->
+  <circle cx="256" cy="256" r="78" fill="#FFFFFF" stroke="#1A1235" stroke-width="12"/>
+
+  <!-- Markdown to Backlog -->
+  <g fill="none" stroke="#3538CD" stroke-width="18" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M213 232H292"/>
+    <path d="M270 210L294 232L270 254"/>
+  </g>
+
+  <!-- Backlog to Markdown -->
+  <g fill="none" stroke="#C2246B" stroke-width="18" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M299 280H220"/>
+    <path d="M242 258L218 280L242 302"/>
+  </g>
+</svg>

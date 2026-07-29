@@ -47,23 +47,23 @@ export function RoundTripPanel({ source, driver, disabled }: RoundTripPanelProps
         type="button"
         onClick={open}
         disabled={disabled}
-        className="stamp rounded-full border border-ink bg-sheet px-2.5 py-1 shadow-pop-sm transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[3px_3px_0_var(--color-ink)] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none disabled:border-rule disabled:text-ink-faint disabled:shadow-none"
+        className="stamp rounded-full border border-ink bg-sheet px-2.5 py-1 shadow-pop-sm transition-all duration-150 hover:-translate-y-0.5 hover:shadow-pop active:translate-x-0.5 active:translate-y-0.5 active:shadow-none disabled:border-rule disabled:text-ink-faint disabled:shadow-none"
       >
-        往復チェック
+        変換チェック
       </button>
 
       <dialog
         ref={dialog}
-        aria-label="往復チェック"
+        aria-label="変換チェック"
         className="m-0 max-h-svh min-h-svh w-full max-w-3xl border border-ink bg-sheet p-0 text-ink backdrop:bg-ink/30 sm:ml-auto"
       >
         <div className="flex max-h-svh min-h-svh flex-col">
           <header className="flex items-center justify-between gap-3 border-b border-rule px-4 py-3">
             <div>
-              <h2 className="text-sm font-bold">往復チェック</h2>
+              <h2 className="text-sm font-bold">変換チェック</h2>
               <p className="text-xs text-ink-soft">
-                {FORMAT_LABEL[driver]} → {FORMAT_LABEL[other(driver)]} → {FORMAT_LABEL[driver]}{' '}
-                と戻したものを原文と比べます
+                {FORMAT_LABEL[other(driver)]}{' '}
+                に変換して元に戻したとき、原文と変わらないかを差分で確認します。
               </p>
             </div>
             <form method="dialog">
@@ -78,7 +78,7 @@ export function RoundTripPanel({ source, driver, disabled }: RoundTripPanelProps
 
           {result?.lossless === true ? (
             <p className="px-4 py-4 text-sm text-ink-soft">
-              往復しても原文と一致しました。この文書は記法をまたいでも情報が失われません。
+              差分はありません。原文と完全に一致しました。
             </p>
           ) : (
             <ol className="min-h-0 flex-1 overflow-y-auto py-2 font-mono text-xs">

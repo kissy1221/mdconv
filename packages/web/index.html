@@ -8,6 +8,9 @@
       name="description"
       content="Markdown と Backlog 記法を相互に変換します。変換できない記法は黙って落とさず、理由とともに一覧で示します。入力はブラウザの中だけで処理し、サーバには送信しません。"
     />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/mdconv-icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icon-512.png" />
     <link rel="canonical" href="https://mdconv.app/" />
     <meta property="og:url" content="https://mdconv.app/" />
     <meta property="og:title" content="Markdown ⇔ Backlog記法 変換 - mdconv" />
@@ -40,65 +43,66 @@
       React は #root の中だけを描画するため、この節は書き換えられない。
     -->
     <section class="about">
-      <h2>Markdown と Backlog 記法を相互に変換します</h2>
-      <p>
-        Backlog のプロジェクトは記法をひとつしか選べません。Markdown で書いたメモを Backlog
-        記法のプロジェクトへ貼るとき、あるいはプロジェクトを Markdown へ移すときに、記法を書き直す
-        手間をなくすためのツールです。上の画面にテキストを貼り付けると、その場で変換されます。
-      </p>
+      <div class="about-inner">
+        <p class="about-label">このツールについて</p>
+        <h2>Markdown と Backlog 記法を相互に変換するツール</h2>
+        <p>
+          Markdownで書いたメモを Backlog 記法のプロジェクトに貼り付けたいときに手作業で書き直す手間をなくします。
+          エディタにテキストを貼り付けるだけで、リアルタイムに変換されます。
+        </p>
 
-      <h3>変換できない記法を隠しません</h3>
-      <p>
-        ふたつの記法は一対一ではありません。Backlog にしかない記法（<code>#image</code> や
-        <code>&amp;color</code> など）、Markdown にしかない記法（URL 指定の画像、水平線など）が
-        あります。このツールはそうした箇所を黙って捨てず、原文のまま残したうえで「なぜ変換できなかったか」
-        を一覧で示します。該当行をクリックすると、その場所へ移動します。
-      </p>
+        <h3>変換できない記法は、理由つきで通知</h3>
+        <p>
+          双方の記法は、完全に一対一で対応しているわけではありません。Backlog
+          にしかない記法（<code>#image</code> や <code>&amp;color</code> など）もあれば、Markdown
+          にしかない記法（URL 指定の画像、水平線など）もあります。このツールは、変換できなかった表現を
+          黙って削除せず、原文のまま残したうえで「なぜ変換できなかったのか」を一覧で表示します。
+          一覧の項目をクリックすると、該当する行にジャンプします。
+        </p>
 
-      <h3>記法の対応（一部）</h3>
-      <table>
-        <thead>
-          <tr>
-            <th>要素</th>
-            <th>Markdown</th>
-            <th>Backlog記法</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td>見出し</td><td><code># 見出し</code></td><td><code>* 見出し</code></td></tr>
-          <tr><td>箇条書きのネスト</td><td>字下げ</td><td><code>--</code> とハイフンを増やす</td></tr>
-          <tr><td>番号付きリスト</td><td><code>1. 項目</code></td><td><code>+ 項目</code></td></tr>
-          <tr><td>太字</td><td><code>**太字**</code></td><td><code>''太字''</code></td></tr>
-          <tr><td>斜体</td><td><code>*斜体*</code></td><td><code>'''斜体'''</code></td></tr>
-          <tr><td>打ち消し線</td><td><code>~~打ち消し~~</code></td><td><code>%%打ち消し%%</code></td></tr>
-          <tr><td>リンク</td><td><code>[表示](URL)</code></td><td><code>[[表示&gt;URL]]</code></td></tr>
-          <tr><td>コードブロック</td><td><code>```</code> で囲む</td><td><code>&#123;code&#125;</code> 〜 <code>&#123;/code&#125;</code></td></tr>
-        </tbody>
-      </table>
-      <p>
-        <a href="/docs/syntax-mapping">記法対応表をすべて見る</a>
-      </p>
+        <h3>記法の対応例</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>要素</th>
+              <th>Markdown</th>
+              <th>Backlog記法</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>見出し</td><td><code># 見出し</code></td><td><code>* 見出し</code></td></tr>
+            <tr><td>箇条書きのネスト</td><td>スペースで字下げ</td><td><code>--</code> のようにハイフンを重ねる</td></tr>
+            <tr><td>番号付きリスト</td><td><code>1. 項目</code></td><td><code>+ 項目</code></td></tr>
+            <tr><td>太字</td><td><code>**太字**</code></td><td><code>''太字''</code></td></tr>
+            <tr><td>斜体</td><td><code>*斜体*</code></td><td><code>'''斜体'''</code></td></tr>
+            <tr><td>打ち消し線</td><td><code>~~打ち消し~~</code></td><td><code>%%打ち消し%%</code></td></tr>
+            <tr><td>リンク</td><td><code>[表示](URL)</code></td><td><code>[[表示&gt;URL]]</code></td></tr>
+            <tr><td>コードブロック</td><td><code>```</code> で囲む</td><td><code>&#123;code&#125;</code> 〜 <code>&#123;/code&#125;</code></td></tr>
+          </tbody>
+        </table>
+        <p>
+          <a href="/docs/syntax-mapping">記法対応表をすべて見る</a>
+        </p>
 
-      <h3>入力はサーバに送信しません</h3>
-      <p>
-        変換はすべてブラウザの中で行います。入力したテキストが外部へ送られることはありません。これは
-        約束ではなく設定で担保しており、このページは通信先を自分自身に限る CSP（Content Security
-        Policy）の下で配信されています。共有リンクも、本文を URL
-        の断片（<code>#</code> 以降）に載せる方式のため、サーバへは届きません。
-      </p>
+        <h3>入力したテキストはサーバに送信されません</h3>
+        <p>
+          変換処理はすべてブラウザ内で完結するため、入力したテキストが外部に送信されることはありません。
+          共有リンクも、本文を URL の<code>#</code> 以降（フラグメント）に埋め込む方式なので、サーバに本文が届くことはありません。
+        </p>
 
-      <h3>よくある質問</h3>
-      <dl>
-        <dt>Backlog の公式ツールですか？</dt>
-        <dd>いいえ。本サービスは株式会社ヌーラボとは無関係の非公式ツールです。</dd>
-        <dt>変換の精度はどのくらいですか？</dt>
-        <dd>
-          画面上部の「往復チェック」で、変換して戻したものと原文の差分を確認できます。記法をまたいで
-          保てない箇所を、ツール自身が提示します。
-        </dd>
-        <dt>まとめて変換できますか？</dt>
-        <dd>ファイルをドラッグ＆ドロップすると読み込めます。変換結果は保存ボタンでダウンロードできます。</dd>
-      </dl>
+        <h3>よくある質問</h3>
+        <dl>
+          <dt>Backlog の公式ツールですか？</dt>
+          <dd>いいえ。本サービスは株式会社ヌーラボとは無関係の非公式ツールです。</dd>
+          <dt>変換の精度はどのくらいですか？</dt>
+          <dd>
+            画面上部の「変換チェック」で、変換結果を元の記法に戻したものと原文との差分を確認できます。
+            記法の違いで保てない箇所は、ツール自身が警告として提示します。
+          </dd>
+          <dt>まとめて変換できますか？</dt>
+          <dd>ファイルをドラッグ＆ドロップで読み込めます。変換結果は保存ボタンからダウンロードできます。</dd>
+        </dl>
+      </div>
     </section>
 
     <script type="module" src="/src/main.tsx"></script>

@@ -10,6 +10,8 @@
 [![Cloudflare Workers](https://img.shields.io/badge/Cloudflare_Workers-F38020?logo=cloudflareworkers&logoColor=white)](https://workers.cloudflare.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
+![mdconv の変換画面。左ペインの Markdown が右ペインで Backlog 記法にリアルタイム変換され、下部に変換警告パネルが表示されている](docs/images/use_image.png)
+
 ## サービス概要
 
 mdconv は、Markdown 記法と Backlog 記法を双方向にリアルタイム変換できる Web アプリです。
@@ -25,8 +27,6 @@ Backlog はプロジェクトごとに記法を1つしか選べないため、�
 ## メイン機能の使い方
 
 わずか 3 ステップでMarkdownとBacklog記法間を変換できます。
-
-<!-- TODO: 各ステップの操作 GIF（またはスクリーンショット）を撮影して差し込む -->
 
 1. **テキストを入力**：変換したい記法のペインに、テキストを貼り付けるかファイルをドラッグ&ドロップします
 2. **結果と警告を確認**：反対側のペインに変換結果がリアルタイムに表示されます。変換しきれなかった箇所は警告一覧に表示され、クリックすると原文の該当行にジャンプします

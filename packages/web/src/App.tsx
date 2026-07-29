@@ -167,9 +167,6 @@ export default function App() {
           />
           <RoundTripPanel source={source} driver={driver} disabled={isEmpty} />
           <NotationPanel />
-          <p className="stamp rounded-full border border-ink bg-sheet px-2.5 py-1">
-            サーバーに送信しません
-          </p>
         </div>
       </header>
 
@@ -179,12 +176,9 @@ export default function App() {
         {panes[1]}
       </main>
 
-      <Apparatus warnings={result.warnings} driver={driver} onJump={jump} />
+      <Apparatus warnings={result.warnings} driver={driver} sourceEmpty={isEmpty} onJump={jump} />
 
       <footer className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-faint">
-        <a href="/docs/syntax-mapping" className="font-bold text-ink underline">
-          記法対応表
-        </a>
         <span>本サービスは株式会社ヌーラボとは無関係の非公式ツールです。</span>
       </footer>
     </div>
